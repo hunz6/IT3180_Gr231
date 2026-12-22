@@ -2,17 +2,17 @@
 
 Mỗi thành viên nhận trọn một module, gồm backend, frontend, tài liệu và test của module đó. Các bảng dưới đây liệt kê file thuộc từng module để mỗi người biết mình cần đọc và trả lời vấn đáp phần nào.
 
-| Module | Người phụ trách | Việc chung kiêm nhiệm |
-|---|---|---|
-| M1. Tài khoản & Quản trị | TV1 (nhóm trưởng) | Quản lý repo, ghép báo cáo |
-| M2. Hồ sơ gia sư, Tìm kiếm & Đánh giá | TV2 | UI/UX, component dùng chung |
-| M3. Lịch trống & Đặt lịch | TV3 | Thiết kế CSDL, dữ liệu mẫu |
-| M4. Thanh toán, Escrow & Ví | TV4 | Docker, deploy, biến môi trường |
-| M5. Nhắn tin, Thông báo & Tranh chấp | TV5 | Kiểm thử |
+| Thành viên | MSSV | GitHub | Phân hệ đảm nhiệm | Việc chung kiêm nhiệm |
+|---|---|---|---|---|
+| **Lâm Tuấn Mạnh** *(Nhóm trưởng)* | `202416554` | [@Manhlam1](https://github.com/Manhlam1) | **M4.** Thanh toán, Escrow & Ví | Quản lý repo, dữ liệu mẫu (`seed`), tài liệu thiết kế & Docker |
+| **Trần Việt Hưng** | `202416509` | [@hunz6](https://github.com/hunz6) | **M1.** Tài khoản & Quản trị | Bảo mật API, kiểm tra form & khóa hộp thư demo |
+| **Thái Doãn Minh** | `202416564` | [@sylv1aq](https://github.com/sylv1aq) | **M2.** Hồ sơ gia sư, Tìm kiếm & Đánh giá | UI/UX (`shadcn/ui`), component dùng chung & tối ưu ảnh |
+| **Lưu Đức Thành** | `202416614` | [@thathwluu22](https://github.com/thathwluu22) | **M3.** Lịch trống & Đặt lịch | Thiết kế CSDL, bộ chọn lịch `Calendar` & rà soát logic nghiệp vụ |
+| **Vũ Mạnh Tuyên** | `202416644` | [@TuyenVMt](https://github.com/TuyenVMt) | **M5.** Nhắn tin, Thông báo & Tranh chấp | Kiểm thử tự động (Vitest, E2E Playwright) & GitHub Actions CI |
 
 Đường dẫn backend tính từ `backend/src/`, frontend tính từ `frontend/src/`.
 
-## Dùng chung (cả nhóm cần nắm)
+## Dùng chung
 
 | Backend | Vai trò |
 |---|---|
@@ -35,12 +35,12 @@ Mỗi thành viên nhận trọn một module, gồm backend, frontend, tài li�
 |---|---|
 | `main.jsx`, `App.jsx` | Router, provider |
 | `api/client.js` | Axios + JWT + chuẩn hóa lỗi |
-| `components/ui.jsx` | Button, Input, Modal, Table, Badge, GradeMark… (TV2) |
+| `components/ui.jsx` | Button, Input, Modal, Table, Badge, GradeMark… (Thái Doãn Minh) |
 | `components/layout/*` | Khung trang công khai, khung sau đăng nhập, menu theo vai trò |
 | `context/AuthContext.jsx`, `ToastContext.jsx` | Trạng thái đăng nhập, thông báo nhỏ |
 | `utils/format.js`, `labels.js`, `useAsync.js` | Định dạng tiền/giờ VN, nhãn tiếng Việt, gọi API |
 
-## M1. Tài khoản & Quản trị (TV1)
+## M1. Tài khoản & Quản trị (Trần Việt Hưng — @hunz6)
 
 | Backend | Nội dung |
 |---|---|
@@ -64,7 +64,7 @@ Mỗi thành viên nhận trọn một module, gồm backend, frontend, tài li�
 | `components/RequireAuth.jsx`, `context/AuthContext.jsx` | Bảo vệ route |
 | `api/accountApi.js` | Gọi API M1 |
 
-## M2. Hồ sơ gia sư, Tìm kiếm & Đánh giá (TV2)
+## M2. Hồ sơ gia sư, Tìm kiếm & Đánh giá (Thái Doãn Minh — @sylv1aq)
 
 | Backend | Nội dung |
 |---|---|
@@ -81,7 +81,7 @@ Mỗi thành viên nhận trọn một module, gồm backend, frontend, tài li�
 | `components/TutorRow.jsx`, `ReviewList.jsx` | Dòng gia sư, danh sách đánh giá |
 | `utils/useMeta.js`, `api/tutorApi.js` | Danh mục, gọi API M2 |
 
-## M3. Lịch trống & Đặt lịch (TV3)
+## M3. Lịch trống & Đặt lịch (Lưu Đức Thành — @thathwluu22)
 
 | Backend | Nội dung |
 |---|---|
@@ -103,7 +103,7 @@ Mỗi thành viên nhận trọn một module, gồm backend, frontend, tài li�
 | `components/booking.jsx`, `Countdown.jsx` | Dòng buổi học, tiến trình, đếm ngược giữ chỗ |
 | `api/bookingApi.js` | Gọi API M3 |
 
-## M4. Thanh toán, Escrow & Ví (TV4)
+## M4. Thanh toán, Escrow & Ví (Lâm Tuấn Mạnh — @Manhlam1)
 
 | Backend | Nội dung |
 |---|---|
@@ -125,7 +125,7 @@ Mỗi thành viên nhận trọn một module, gồm backend, frontend, tài li�
 | `pages/admin/FinancePage.jsx`, `WithdrawalsPage.jsx` | Dòng tiền, duyệt rút tiền |
 | `api/paymentApi.js` | Gọi API M4 |
 
-## M5. Nhắn tin, Thông báo & Tranh chấp (TV5)
+## M5. Nhắn tin, Thông báo & Tranh chấp (Vũ Mạnh Tuyên — @TuyenVMt)
 
 | Backend | Nội dung |
 |---|---|
@@ -134,7 +134,7 @@ Mỗi thành viên nhận trọn một module, gồm backend, frontend, tài li�
 | `modules/m5-communication/chat.service.ts`, `chat.controller.ts` | Hội thoại, tin nhắn, đã đọc |
 | `modules/m5-communication/disputes.service.ts`, `disputes.controller.ts` | Khiếu nại, phản hồi, admin xử lý |
 | `modules/m5-communication/entities/*` | `Notification`, `Conversation`, `Message`, `Dispute` |
-| `../test/*` | Integration test (TV5 phụ trách gom và chạy) |
+| `../test/*` | Integration test (Vũ Mạnh Tuyên phụ trách gom và chạy) |
 
 | Frontend | Nội dung |
 |---|---|
