@@ -37,7 +37,7 @@ export class BookingsService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  // ================================================================ Tiện ích chung
+  // Tiện ích chung
 
   private async lock(manager: EntityManager, id: number): Promise<Booking> {
     const b = await manager.findOne(Booking, { where: { id }, lock: { mode: 'pessimistic_write' } });
@@ -75,7 +75,7 @@ export class BookingsService {
     return new Date(b.endAt.getTime() + this.configs.autoReleaseHours() * 3_600_000);
   }
 
-  // ================================================================ Đặt lịch
+  // Đặt lịch
 
   /**
    * Học viên chọn slot -> giữ slot (HELD) trong holdMinutes phút, tạo buổi học PENDING_PAYMENT.
@@ -156,7 +156,7 @@ export class BookingsService {
     return { accepted: true };
   }
 
-  // ================================================================ Hủy / dạy xong / xác nhận
+  // Hủy / dạy xong / xác nhận
 
   /**
    * Admin khóa/xóa tài khoản (M1 phát sự kiện):
@@ -336,7 +336,7 @@ export class BookingsService {
     };
   }
 
-  // ================================================================ Tranh chấp (gọi từ M5)
+  // Tranh chấp (gọi từ M5)
 
   /** Học viên mở khiếu nại: AWAITING_CONFIRMATION -> DISPUTED, đóng băng tiền */
   async markDisputed(manager: EntityManager, bookingId: number, studentId: number) {
@@ -362,7 +362,7 @@ export class BookingsService {
     return [];
   }
 
-  // ================================================================ Job tự động
+  // Job tự động
 
   async expireHolds() {
     const due = await this.bookings.find({ where: { status: S.PENDING_PAYMENT, holdExpiresAt: LessThanOrEqual(this.clock.now()) }, select: ['id'] });
@@ -417,7 +417,7 @@ export class BookingsService {
     return n;
   }
 
-  // ================================================================ Truy vấn
+  // Truy vấn
 
   private baseQuery() {
     return this.bookings

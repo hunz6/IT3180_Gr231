@@ -6,11 +6,11 @@ export const IS_PUBLIC_KEY = 'isPublic';
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
 export const ROLES_KEY = 'roles';
-/** Giới hạn vai trò (tương đương @PreAuthorize bên Spring) */
+/** Giới hạn truy cập theo vai trò */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 
 export const AUDIT_KEY = 'auditAction';
-/** Ghi audit log cho thao tác admin (tương đương @LogAdminAction + AOP) */
+/** Ghi audit log cho thao tác admin */
 export const Audit = (action: string) => SetMetadata(AUDIT_KEY, action);
 
 export const RAW_RESPONSE_KEY = 'rawResponse';

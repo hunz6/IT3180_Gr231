@@ -1,10 +1,8 @@
 /// <reference lib="webworker" />
-// ============================================================
 //  Service worker của TutorHub (vite-plugin-pwa, chế độ injectManifest)
 //  - Lưu sẵn vỏ ứng dụng (JS/CSS/font) để mở nhanh và vẫn mở được khi mất mạng
 //  - Ảnh /uploads lưu cache (tên file không bao giờ đổi nội dung)
 //  - Nhận thông báo đẩy (Web Push) và mở đúng trang khi người dùng bấm vào
-// ============================================================
 import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';

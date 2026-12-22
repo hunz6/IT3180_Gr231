@@ -1,7 +1,5 @@
-// ============================================================
 //  Tiền tệ: lưu SỐ NGUYÊN ĐỒNG (BIGINT), không dùng số thực
 //  -> tránh sai số làm tròn (thay cho BigDecimal bên Java)
-// ============================================================
 import { ValueTransformer } from 'typeorm';
 
 /** Chuyển BIGINT (mysql2 trả về string) <-> number. An toàn tới 9 triệu tỷ đồng. */

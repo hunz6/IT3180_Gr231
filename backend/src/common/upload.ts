@@ -1,7 +1,7 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { mkdirSync } from 'fs';
-import { open, rename, unlink, writeFile } from 'fs/promises';
+import { open, readFile, rename, unlink, writeFile } from 'fs/promises';
 import { diskStorage } from 'multer';
 import { basename, dirname, extname, join } from 'path';
 import { Observable } from 'rxjs';
@@ -37,11 +37,9 @@ export function publicUrl(subdir: string, filename: string) {
   return `/uploads/${subdir}/${filename}`;
 }
 
-// ============================================================
 //  Kiểm tra NỘI DUNG file sau khi upload (không tin mimetype trình duyệt gửi lên):
 //  đọc vài byte đầu ("magic bytes") để biết file thật là JPEG/PNG/GIF/WebP/PDF.
 //  File giả (vd. .exe đổi đuôi thành .jpg, HTML chứa script) bị xóa ngay và trả lỗi.
-// ============================================================
 export type DetectedType = { mime: string; ext: string };
 
 export function detectFileType(head: Buffer): DetectedType | null {
@@ -68,7 +66,8 @@ async function readHead(path: string, bytes = 16): Promise<Buffer> {
 /** Ghi lại ảnh JPEG/PNG/WebP để bỏ metadata EXIF (vị trí GPS, máy chụp...). GIF giữ nguyên để không mất ảnh động. */
 async function stripImageMetadata(path: string, mime: string) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) return;
-  const out = await sharp(path).rotate().toBuffer(); // sharp mặc định không chép metadata sang file mới
+  const input = await readFile(path);
+  const out = await sharp(input).rotate().toBuffer(); // sharp mặc định không chép metadata sang file mới
   await writeFile(path, out);
 }
 

@@ -1,4 +1,4 @@
-// Kịch bản demo chính trong README mục 4: tìm gia sư -> đặt buổi -> thanh toán -> tua giờ
+// Kịch bản E2E luồng chính: tìm gia sư -> đặt buổi -> thanh toán -> tua giờ
 // -> học viên xác nhận + đánh giá -> gia sư nhận tiền -> admin thấy sổ sách khớp.
 import { expect, test } from '@playwright/test';
 import { ACCOUNTS, api, apiToken, login, parseMoney } from './helpers';

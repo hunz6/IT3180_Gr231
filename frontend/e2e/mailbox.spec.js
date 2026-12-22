@@ -1,4 +1,4 @@
-// Hộp thư demo không lộ mã OTP cho người lạ (README mục 14, phần 7)
+// Hộp thư demo không lộ mã OTP cho người lạ
 import { expect, test } from '@playwright/test';
 import { ACCOUNTS, login } from './helpers';
 

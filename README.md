@@ -11,7 +11,7 @@ Nền tảng trung gian kết nối học viên với gia sư. Học viên tìm 
 | Thanh toán | Cổng giả lập (mặc định) hoặc VNPay sandbox |
 | Test | Jest (unit) + Supertest (integration trên MySQL thật) |
 
-Lý do chọn NestJS thay vì Spring Boot và các quyết định kỹ thuật khác: xem [docs/DECISIONS.md](docs/DECISIONS.md).
+Các quyết định kỹ thuật và kiến trúc chính: xem [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ---
 

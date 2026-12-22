@@ -2,9 +2,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logge
 import { QueryFailedError } from 'typeorm';
 import { ApiResponse } from '../api-response';
 
-// ============================================================
 //  GlobalExceptionHandler — mọi lỗi đều trả về ApiResponse thống nhất
-// ============================================================
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger('ExceptionFilter');

@@ -1,7 +1,4 @@
-// ============================================================
-//  ApiResponse<T> / PageResponse<T> — định dạng response chuẩn (giống BlueMoon)
-//  { success, data, message, errorCode }
-// ============================================================
+// Định dạng response chuẩn: { success, data, message, errorCode }
 export class ApiResponse<T> {
   constructor(
     public success: boolean,

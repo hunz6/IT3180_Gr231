@@ -282,7 +282,7 @@ export class SeedService implements OnApplicationBootstrap {
     return { tutors: tutorsU.length, students: studentsU.length, completed, invariants: inv };
   }
 
-  // ================================================================ Hỗ trợ
+  // Hỗ trợ
 
   private name() {
     return `${this.r.pick(HO)} ${this.r.pick(DEM)} ${this.r.pick(TEN)}`;

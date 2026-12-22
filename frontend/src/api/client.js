@@ -1,10 +1,8 @@
 // @ts-check
-// ============================================================
 //  HTTP client dùng chung
 //  - Tự gắn JWT (Authorization: Bearer ...)
 //  - Backend luôn trả ApiResponse { success, data, message, errorCode }
 //  - http.get/post/... trả về `data`, lỗi thì ném ApiError(message, errorCode, status)
-// ============================================================
 import axios from 'axios';
 
 const AUTH_KEY = 'tutorhub_auth';

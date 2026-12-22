@@ -1,7 +1,5 @@
-// ============================================================
 //  Cấu hình đọc từ biến môi trường (.env). Đọc "lười" mỗi lần gọi
 //  để chắc chắn ConfigModule đã nạp file .env trước.
-// ============================================================
 const bool = (v: string | undefined, d: boolean) => (v === undefined || v === '' ? d : ['1', 'true', 'yes'].includes(v.toLowerCase()));
 const num = (v: string | undefined, d: number) => (v === undefined || v === '' ? d : Number(v));
 

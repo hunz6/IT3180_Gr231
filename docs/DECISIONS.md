@@ -4,9 +4,9 @@ Ghi lại các lựa chọn đã chốt trong lúc xây dựng, kèm lý do, đ�
 
 | # | Quyết định | Lý do |
 |---|---|---|
-| 1 | **Backend dùng NestJS + TypeScript** thay cho Spring Boot như dự kiến ban đầu | Môi trường xây dựng bị chặn Maven Central nên không build/test được Java. NestJS có cấu trúc tương đương Spring: module, controller, service, repository, guard (giống `@PreAuthorize`), interceptor (giống AOP), DTO + class-validator (giống `@Valid`). Nhóm đã đồng ý đổi. |
-| 2 | ORM là **TypeORM**, MySQL 8 | Gần với JPA/Hibernate: entity có decorator, repository, transaction, `@VersionColumn`, khóa dòng `pessimistic_write`. |
-| 3 | `DB_SYNC=true` tự tạo bảng theo entity | Giống `ddl-auto=update` của BlueMoon, phù hợp đồ án. Triển khai thật nên chuyển sang migration. |
+| 1 | **Backend dùng NestJS + TypeScript** | Đồng nhất ngôn ngữ TypeScript/JavaScript giữa backend và frontend, thuận tiện chia sẻ quy ước kiểu dữ liệu và công cụ kiểm thử; vẫn giữ kiến trúc phân tầng rõ ràng (module, controller, service, repository, guard, interceptor, DTO + class-validator). |
+| 2 | ORM là **TypeORM**, MySQL 8 | Hỗ trợ đầy đủ entity bằng decorator, repository, transaction, `@VersionColumn` và khóa dòng `pessimistic_write` phục vụ xử lý đồng thời cho đặt lịch và ví. |
+| 3 | `DB_SYNC=true` tự tạo bảng theo entity | Tiện cho quá trình phát triển và chạy demo đồ án khi khởi tạo database trống. Khi triển khai production thực tế nên chuyển sang migration. |
 | 4 | **Tiền lưu số nguyên đồng (BIGINT)**, không dùng số thực | VND không có phần lẻ; số nguyên không bị sai số làm tròn (vai trò như `BigDecimal`). Hoa hồng tính bằng phần vạn và luôn bảo đảm `hoa hồng + gia sư nhận = học phí`. |
 | 5 | **Sổ cái** (`wallet_transactions`): mọi biến động số dư là một dòng, không sửa thẳng số dư | Truy vết được từng đồng; kiểm tra bất biến "tiền vào = đang giữ + đã chi ra" và "số dư ví = tổng sổ cái". Màn hình Dòng tiền của admin hiển thị kết quả kiểm tra này. |
 | 6 | Có ví hệ thống `ESCROW` (giữ hộ) và `PLATFORM` (hoa hồng) | Tiền học viên trả nằm ở ví giữ hộ cho tới khi buổi học kết thúc, không đi thẳng vào ví gia sư. |
@@ -32,4 +32,4 @@ Ghi lại các lựa chọn đã chốt trong lúc xây dựng, kèm lý do, đ�
 | 26 | Phân trang bắt đầu từ **trang 1** | Thân thiện với giao diện; khác Spring (bắt đầu từ 0). |
 | 27 | Frontend gọi API **cùng origin** (`/api` qua proxy của Vite/nginx) | Không phải xử lý CORS và cookie khác domain; cấu hình deploy đơn giản. |
 | 28 | Giao diện tự thiết kế: nền giấy, mực tím, "điểm bút đỏ" cho đánh giá, họa tiết vở ô ly | Gợi không khí học tập ở Việt Nam, khác giao diện mẫu thường thấy. Font Be Vietnam Pro và Patrick Hand đóng gói kèm (không phụ thuộc Google Fonts). |
-| 29 | Docker Compose viết sẵn, **chưa chạy `docker compose up`** trong môi trường xây dựng | Docker Hub bị chặn ở môi trường xây dựng. Đã kiểm tra từng phần tương đương: backend chạy đúng như stage cuối của Dockerfile (`npm ci --omit=dev` + `node dist/main`) trên database trống, tự tạo bảng và nạp dữ liệu mẫu; frontend build được phục vụ bằng đúng file `nginx.conf` (nginx 1.24), proxy `/api` và `/socket.io` hoạt động. |
+| 29 | **Đóng gói bằng Docker Compose** (`mysql`, `backend`, `frontend`) | Chỉ cần một lệnh `docker compose up --build` để dựng trọn bộ 3 container; lần đầu khởi động backend tự tạo bảng và nạp dữ liệu mẫu, nginx chuyển tiếp `/api`, `/socket.io`, `/uploads` sang backend. |

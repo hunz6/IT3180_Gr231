@@ -1,4 +1,3 @@
-// ============================================================
 //  Bộ component giao diện dùng chung (TV2 phụ trách)
 //
 //  Từ 30/11/2026: các component cơ bản được dựng trên shadcn/ui
@@ -7,7 +6,6 @@
 //  <Modal open onClose>, <Tabs tabs value onChange>…) nên các trang
 //  không phải sửa. Trang mới có thể import thẳng shadcn, ví dụ:
 //    import { Button } from '@/components/ui/button';
-// ============================================================
 import { cloneElement, isValidElement, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowUpDown, Search } from 'lucide-react';

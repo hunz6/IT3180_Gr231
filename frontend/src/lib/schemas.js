@@ -1,10 +1,8 @@
 // @ts-check
-// ============================================================
 //  Luật kiểm tra form phía trình duyệt (zod), viết khớp với DTO của backend
 //  (backend/src/**/**.dto.ts) để báo lỗi ngay dưới từng ô, trước khi gọi API.
 //  Backend vẫn kiểm tra lại — đây chỉ là lớp kiểm tra sớm cho người dùng.
 //  Câu báo lỗi lấy từ i18n lúc kiểm tra nên đổi ngôn ngữ là đổi theo.
-// ============================================================
 import { z } from 'zod';
 import i18n from '../i18n';
 

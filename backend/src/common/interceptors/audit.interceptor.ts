@@ -6,10 +6,7 @@ import { AUDIT_KEY } from '../decorators';
 
 const SENSITIVE = ['password', 'newPassword', 'oldPassword', 'code', 'token'];
 
-/**
- * Ghi audit log sau khi thao tác admin gắn @Audit('...') chạy THÀNH CÔNG
- * (tương đương AOP @AfterReturning bên Spring).
- */
+/** Ghi audit log sau khi thao tác admin gắn @Audit('...') chạy thành công. */
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
   private readonly logger = new Logger('Audit');

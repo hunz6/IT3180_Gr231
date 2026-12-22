@@ -1,6 +1,5 @@
 /**
  * Hộp thư demo (/api/dev/mails) không được lộ mã OTP / mã đặt lại mật khẩu cho người lạ.
- * README mục 14, phần 7.
  */
 import { JwtService } from '@nestjs/jwt';
 import { Role } from '../src/common/enums';

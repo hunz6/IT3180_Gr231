@@ -1,5 +1,5 @@
 /**
- * Các lỗi nghiệp vụ sửa ngày 2026-11-30 (README mục 14, phần 6):
+ * Kiểm thử các ràng buộc nghiệp vụ cốt lõi:
  *  - học viên không giữ quá N buổi chưa thanh toán, không đặt 2 buổi trùng giờ
  *  - khóa gia sư -> buổi sắp tới được hoàn 100%, buổi chưa trả tiền bị hủy
  *  - học viên rút được tiền được hoàn

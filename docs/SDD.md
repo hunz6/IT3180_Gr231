@@ -17,7 +17,7 @@ flowchart LR
 ```
 
 - **Frontend** là SPA, gọi API cùng origin (`/api`, `/socket.io`, `/uploads` được Vite dev server hoặc nginx chuyển tiếp sang backend).
-- **Backend** chia tầng như BlueMoon: `controller → service → repository (TypeORM) → entity`, DTO kiểm tra dữ liệu vào, mọi response bọc `ApiResponse<T>`.
+- **Backend** chia tầng rõ ràng: `controller → service → repository (TypeORM) → entity`, DTO kiểm tra dữ liệu vào, mọi response bọc `ApiResponse<T>`.
 - **Realtime**: server đẩy `notification:new`, `message:new`, `message:read` tới phòng `user:<id>`.
 - **Job nền** mỗi 30 giây xử lý các mốc thời gian của buổi học.
 
