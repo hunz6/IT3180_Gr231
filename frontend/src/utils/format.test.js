@@ -15,7 +15,7 @@ describe('format', () => {
   });
 
   it('vnDateKey: tính ngày theo giờ Việt Nam, không theo UTC', () => {
-    // 18:00 UTC ngày 5 = 01:00 ngày 6 ở Việt Nam
+    // 18:00 UTC là 01:00 hôm sau ở Việt Nam
     expect(vnDateKey('2026-10-05T18:00:00Z')).toBe('2026-10-06');
   });
 

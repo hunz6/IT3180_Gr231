@@ -9,15 +9,14 @@ const PAID = ['CONFIRMED', 'AWAITING_CONFIRMATION', 'COMPLETED', 'DISPUTED'];
 const MAX_POLLS = 10;
 
 /**
- * Kết quả thật lấy từ buổi học trên backend, không tin `?status=` trên URL
- * (cổng có thể báo thành công trong khi tiền tới sau giờ giữ chỗ và đã được tự hoàn).
+ * Đọc trạng thái từ backend, không tin ?status= trên URL
  * @param {{ status: string, payment?: { escrowStatus: string } | null }} b
  * @param {string | null} urlStatus
  */
 function viewOf(b, urlStatus) {
   if (PAID.includes(b.status)) return 'success';
   if (b.payment?.escrowStatus === 'REFUNDED') return 'refunded';
-  // Cổng báo thành công nhưng backend chưa nhận IPN: chờ thêm
+  // chưa nhận được IPN, chờ thêm
   if (urlStatus === 'success') return 'processing';
   if (b.status === 'PENDING_PAYMENT') return 'failed';
   return 'expired';
@@ -90,7 +89,7 @@ export function PaymentResultPage() {
         setServer(v);
         if (v === 'processing' && ++polls < MAX_POLLS) timer = setTimeout(check, 3000);
       } catch {
-        if (!stop) setServer(null); // không đọc được buổi học thì hiện theo URL
+        if (!stop) setServer(null);
       }
     };
     check();

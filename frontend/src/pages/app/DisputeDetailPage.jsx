@@ -10,7 +10,6 @@ import { dateTime, lessonTime, money, time } from '../../utils/format';
 import { BOOKING_STATUS, DISPUTE_CATEGORY, DISPUTE_STATUS, ESCROW_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
-/** Chi tiết khiếu nại — dùng chung cho học viên, gia sư và quản trị viên (admin có thêm tin nhắn + quyết định) */
 export function DisputeDetailPage() {
   const { id } = useParams();
   const { user } = useAuth();

@@ -12,7 +12,6 @@ import { Review } from './entities/review.entity';
 import { TutorProfile } from './entities/tutor-profile.entity';
 import { TutorsService } from './tutors.service';
 
-/** Đánh giá: chỉ buổi học COMPLETED, mỗi buổi 1 lần; gia sư phản hồi 1 lần */
 @Injectable()
 export class ReviewsService {
   constructor(
@@ -73,7 +72,6 @@ export class ReviewsService {
     );
   }
 
-  /** Đánh giá chưa phản hồi của gia sư đang đăng nhập */
   async unrepliedCount(tutorUserId: number) {
     const p = await this.ds.getRepository(TutorProfile).findOneBy({ userId: tutorUserId });
     if (!p) return 0;

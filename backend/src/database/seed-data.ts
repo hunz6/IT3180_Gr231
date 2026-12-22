@@ -1,6 +1,6 @@
-// Dữ liệu nguồn cho bộ seed (tên, mô tả, nhận xét...). Toàn bộ là nhân vật hư cấu.
+// Dữ liệu mẫu, tên người là hư cấu
 
-/** PRNG có seed cố định -> mỗi lần seed ra cùng một bộ dữ liệu */
+// random có seed cố định để lần nào cũng ra cùng dữ liệu
 export function rng(seed = 20261004) {
   let a = seed >>> 0;
   const next = () => {

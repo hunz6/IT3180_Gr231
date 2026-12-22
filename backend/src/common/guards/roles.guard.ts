@@ -4,7 +4,6 @@ import { forbidden } from '../app.exception';
 import { ROLES_KEY } from '../decorators';
 import { Role } from '../enums';
 
-/** Kiểm tra vai trò theo @Roles(...) */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}

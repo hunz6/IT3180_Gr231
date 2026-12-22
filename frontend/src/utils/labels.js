@@ -1,4 +1,3 @@
-// Nhãn tiếng Việt cho các enum từ backend + tông màu hiển thị
 export const ROLE = { STUDENT: 'Học viên', TUTOR: 'Gia sư', ADMIN: 'Quản trị viên' };
 export const USER_STATUS = {
   PENDING_VERIFICATION: ['Chưa xác thực', 'warn'],

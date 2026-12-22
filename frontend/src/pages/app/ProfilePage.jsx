@@ -34,7 +34,7 @@ export function ProfilePage() {
   const savePw = async (form) => {
     try {
       const { data, message } = await profileApi.changePassword({ oldPassword: form.oldPassword, newPassword: form.newPassword });
-      // Đổi mật khẩu làm mọi token cũ hết hiệu lực; backend trả token mới cho thiết bị này
+      // token cũ hết hiệu lực nên phải lưu token mới
       if (data?.token) signIn({ token: data.token, user: data.user });
       toast.success(message || 'Đã đổi mật khẩu');
       pwForm.reset();

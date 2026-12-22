@@ -29,7 +29,6 @@ class StatusQueryDto {
 export class PushController {
   constructor(private readonly push: PushService) {}
 
-  /** Khóa công khai VAPID để trình duyệt tạo đăng ký */
   @Public()
   @Get('public-key')
   publicKey() {

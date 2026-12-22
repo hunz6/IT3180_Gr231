@@ -11,10 +11,6 @@ import { AvailabilityRule } from './entities/availability-rule.entity';
 import { Booking } from './entities/booking.entity';
 import { Slot } from './entities/slot.entity';
 
-/**
- * M3 - Lịch trống & Đặt lịch (TV3). Gọi M4 (EscrowService) để giải ngân/hoàn tiền,
- * nhận báo thanh toán thành công từ M4 qua sự kiện.
- */
 @Module({
   imports: [TypeOrmModule.forFeature([AvailabilityRule, Slot, Booking, TutorProfile, Payment]), PaymentModule],
   controllers: [AvailabilityController, BookingsController, AdminBookingsController],

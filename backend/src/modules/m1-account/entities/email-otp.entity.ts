@@ -14,7 +14,7 @@ export class EmailOtp extends Timestamped {
   @Column({ type: 'varchar', length: 30 })
   purpose: OtpPurpose;
 
-  /** Mã 6 chữ số, lưu dạng băm bcrypt */
+  // đã băm
   @Column({ length: 100 })
   codeHash: string;
 

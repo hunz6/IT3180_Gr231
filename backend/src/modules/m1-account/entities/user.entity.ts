@@ -32,14 +32,11 @@ export class User extends Timestamped {
   @Column({ type: 'datetime', precision: 3, nullable: true })
   lastLoginAt: Date | null;
 
-  /**
-   * Phiên bản phiên đăng nhập. Ghi vào JWT (claim "tv"); đổi/đặt lại mật khẩu thì tăng lên
-   * nên mọi token cũ (trên máy khác, hoặc bị lộ) hết hiệu lực ngay.
-   */
+  // tăng khi đổi mật khẩu để token cũ hết hiệu lực
   @Column({ type: 'int', default: 0 })
   tokenVersion: number;
 
-  /** Xóa mềm: có giá trị = đã xóa */
+  // xóa mềm
   @DeleteDateColumn({ type: 'datetime', precision: 3, nullable: true })
   deletedAt: Date | null;
 }

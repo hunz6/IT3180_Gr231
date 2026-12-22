@@ -11,7 +11,6 @@ import { withdrawSchema } from '../../lib/schemas';
 
 const MIN = 100000;
 
-/** Ví: gia sư (tiền dạy) hoặc học viên (tiền được hoàn): số dư, lịch sử, rút tiền */
 export function WalletPage() {
   const toast = useToast();
   const { user } = useAuth();
@@ -159,7 +158,7 @@ export function WalletPage() {
   );
 }
 
-/** Form rút tiền: tách riêng để luật kiểm tra (tối đa = số dư) luôn theo số dư mới nhất khi mở hộp thoại */
+// tách riêng để số tiền tối đa luôn theo số dư mới nhất
 function WithdrawForm({ balance, onSubmit }) {
   const schema = useMemo(() => withdrawSchema({ min: MIN, max: balance }), [balance]);
   const {

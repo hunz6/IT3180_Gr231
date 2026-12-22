@@ -1,6 +1,6 @@
-# Tài liệu thiết kế phần mềm (SDD) — TutorHub
+# Tài liệu thiết kế phần mềm (SDD) - TutorHub
 
-> Đồ án môn Nhập môn Công nghệ phần mềm — HUST. Phiên bản 1.0. Đọc kèm `SRS.md` (yêu cầu), `MODULES.md` (file theo module), `DECISIONS.md` (lý do các lựa chọn).
+Đồ án môn Nhập môn Công nghệ phần mềm (IT3180), Nhóm 25. Yêu cầu xem ở `SRS.md`.
 
 ## 1. Kiến trúc tổng quan
 
@@ -10,6 +10,8 @@ flowchart LR
   B -- "Socket.IO /socket.io (JWT)" --> N
   N -- TypeORM --> DB[(MySQL 8)]
   N -- SMTP hoặc hộp thư demo --> M[Email]
+  N -- "Web Push (VAPID)" --> P[Dịch vụ đẩy của trình duyệt]
+  P -- thông báo đẩy --> B
   B -- chuyển hướng thanh toán --> V[VNPay sandbox<br/>hoặc cổng giả lập]
   V -- "IPN (server-to-server)" --> N
   V -- Return URL --> N
@@ -19,6 +21,9 @@ flowchart LR
 - **Frontend** là SPA, gọi API cùng origin (`/api`, `/socket.io`, `/uploads` được Vite dev server hoặc nginx chuyển tiếp sang backend).
 - **Backend** chia tầng rõ ràng: `controller → service → repository (TypeORM) → entity`, DTO kiểm tra dữ liệu vào, mọi response bọc `ApiResponse<T>`.
 - **Realtime**: server đẩy `notification:new`, `message:new`, `message:read` tới phòng `user:<id>`.
+- **Thông báo đẩy**: mỗi thông báo còn được gửi qua Web Push tới các thiết bị đã bật, nên người dùng nhận được cả khi đã đóng tab. Khóa VAPID lấy từ `.env`, nếu trống thì backend tự sinh và lưu trong `system_configs`. Thiết bị đã hủy đăng ký (mã 404/410) tự bị xóa.
+- **PWA**: service worker (`frontend/src/sw.js`) lưu sẵn khung ứng dụng và ảnh `/uploads`, nhận thông báo đẩy. API không lưu cache nên dữ liệu luôn lấy từ máy chủ.
+- **Đa ngôn ngữ, giao diện sáng/tối**: xử lý hoàn toàn ở frontend (`i18n/`, `context/ThemeContext.jsx`), lựa chọn lưu trong `localStorage`.
 - **Job nền** mỗi 30 giây xử lý các mốc thời gian của buổi học.
 
 ### 1.1 Phụ thuộc giữa các module
@@ -46,7 +51,7 @@ flowchart BT
   D --> M3
 ```
 
-Mũi tên liền là import module (gọi service trực tiếp). M4 **không** import M3: khi thanh toán thành công, M4 phát sự kiện `payment.succeeded` kèm `EntityManager` của transaction; M3 lắng nghe và xác nhận buổi học trong cùng transaction. Nhờ vậy không có phụ thuộc vòng mà dữ liệu vẫn toàn vẹn.
+Mũi tên liền là import module (gọi service trực tiếp). M4 không import M3: khi thanh toán thành công, M4 phát sự kiện `payment.succeeded` kèm `EntityManager` của transaction; M3 lắng nghe và xác nhận buổi học trong cùng transaction. Nhờ vậy không có phụ thuộc vòng mà dữ liệu vẫn toàn vẹn.
 
 ## 2. Cấu trúc mã nguồn
 
@@ -63,11 +68,11 @@ tutorhub/
 │   │       ├── m2-tutor/         hồ sơ, tìm kiếm, đánh giá
 │   │       ├── m3-booking/       lịch trống, slot, buổi học, job
 │   │       ├── m4-payment/       thanh toán, escrow, ví, rút tiền, VNPay
-│   │       ├── m5-communication/ realtime, thông báo, chat, tranh chấp
+│   │       ├── m5-communication/ realtime, thông báo, Web Push, chat, tranh chấp
 │   │       └── demo/             tua thời gian, hộp thư dev
 │   └── test/                     integration test (MySQL thật)
 ├── frontend/                     React + Vite + Tailwind
-│   └── src/ api/ components/ context/ pages/{public,auth,app,tutor,admin,payment,dev}/ utils/
+│   └── src/ api/ components/ context/ pages/{public,auth,app,tutor,admin,payment,dev}/ i18n/ lib/ utils/ sw.js
 ├── docs/                         SRS, SDD, MODULES, DECISIONS, openapi.json, Postman
 └── docker-compose.yml
 ```
@@ -170,7 +175,7 @@ erDiagram
     varchar status "OPEN|RESOLVED_RELEASE|RESOLVED_REFUND" }
 ```
 
-Các bảng còn lại: `subjects`, `tutor_certificates`, `availability_rules`, `reviews` (UNIQUE `bookingId`), `withdrawals`, `conversations` (UNIQUE `studentId, tutorUserId`), `messages`, `notifications`, `email_otps`, `system_configs`, `audit_logs`, `dev_mails`.
+Các bảng còn lại: `subjects`, `tutor_certificates`, `availability_rules`, `reviews` (UNIQUE `bookingId`), `withdrawals`, `conversations` (UNIQUE `studentId, tutorUserId`), `messages`, `notifications`, `push_subscriptions` (UNIQUE `endpoint`), `email_otps`, `system_configs`, `audit_logs`, `dev_mails`.
 
 ### 3.2 Ràng buộc quan trọng
 
@@ -180,6 +185,7 @@ Các bảng còn lại: `subjects`, `tutor_certificates`, `availability_rules`, 
 | `UNIQUE(bookings.activeSlotKey)` | Một slot chỉ có tối đa một buổi học còn hiệu lực |
 | `UNIQUE(payments.txnRef)` | Mỗi mã giao dịch gửi cổng thanh toán là duy nhất |
 | `UNIQUE(reviews.bookingId)`, `UNIQUE(disputes.bookingId)` | Mỗi buổi tối đa 1 đánh giá, 1 khiếu nại |
+| `UNIQUE(push_subscriptions.endpoint)` | Mỗi thiết bị chỉ thuộc một tài khoản tại một thời điểm |
 | `UNIQUE(wallets.userId)`, `UNIQUE(wallets.code)` | Mỗi người 1 ví; 2 ví hệ thống duy nhất |
 | Tiền kiểu `BIGINT` (đồng) | Không sai số làm tròn |
 | `DATETIME(3)` lưu UTC | Hiển thị theo giờ Việt Nam ở frontend |
@@ -437,11 +443,12 @@ sequenceDiagram
 
 ## 8. Bảo mật
 
-- Mật khẩu, OTP băm bcrypt; JWT HS256 hạn 1 ngày; guard toàn cục nạp lại user mỗi request (tài khoản bị khóa mất quyền ngay).
+- Mật khẩu, OTP băm bcrypt; JWT HS256 hạn 1 ngày; guard toàn cục nạp lại user mỗi request (tài khoản bị khóa mất quyền ngay). JWT mang `tokenVersion`; đổi hoặc đặt lại mật khẩu thì tăng số này nên token cũ hết hiệu lực.
+- Giới hạn số lần gọi API: mọi API theo IP, riêng đăng nhập/OTP/mật khẩu theo IP + email (mặc định 10 lần/phút). Header bảo mật bằng `helmet`.
 - Phân quyền 2 tầng: guard theo vai trò (`@Roles`) và kiểm tra quyền sở hữu trong service (chỉ học viên/gia sư của buổi học mới xem/sửa được).
 - `ValidationPipe` với `whitelist` + `forbidNonWhitelisted`: trường lạ bị từ chối (chặn tự gán `role`, `status`…).
 - VNPay: kiểm tra chữ ký mọi dữ liệu trả về, so khớp số tiền, không tin tham số từ trình duyệt.
-- Upload: chỉ ảnh/PDF, tối đa 5MB, tên file ngẫu nhiên.
+- Upload: chỉ ảnh/PDF, tối đa 5MB, tên file ngẫu nhiên; đọc các byte đầu để chắc file đúng loại, xóa EXIF của ảnh.
 - Bí mật (DB, JWT, VNPay, SMTP) đặt trong `.env`; repo chỉ có `.env.example`.
 - Audit log mọi thao tác thay đổi dữ liệu của admin.
 
@@ -454,11 +461,11 @@ sequenceDiagram
 | | Hồ sơ gia sư (giới thiệu, chứng chỉ, chọn buổi, đánh giá) | `/tutors/:id` |
 | Xác thực | Đăng nhập, đăng ký, nhập OTP, quên mật khẩu | `/login`, `/register`, `/verify-otp`, `/forgot-password` |
 | Thanh toán | Cổng giả lập, kết quả | `/payment/mock`, `/payment/result` |
-| Học viên | Tổng quan, lịch học, chi tiết buổi, tin nhắn, thanh toán, khiếu nại, thông báo, tài khoản | `/app/...` |
+| Học viên | Tổng quan, lịch học, chi tiết buổi, tin nhắn, thanh toán, ví, khiếu nại, thông báo (có nút bật thông báo đẩy), tài khoản | `/app/...` |
 | Gia sư | Tổng quan, hồ sơ, lịch trống, buổi dạy, tin nhắn, ví, khiếu nại | `/app/tutor/...`, `/app/wallet` |
 | Admin | Tổng quan, duyệt gia sư, người dùng, buổi học, dòng tiền, rút tiền, tranh chấp, cấu hình, nhật ký, công cụ demo | `/app/admin/...` |
 
-Nguyên tắc: mỗi trang một URL riêng (F5 không mất trang); trạng thái buổi học và trạng thái tiền luôn hiện bằng nhãn có chữ; các thao tác hiện theo quyền thực tế của người xem (`actions` do backend tính); đếm ngược giữ chỗ tính theo đồng hồ máy chủ.
+Nguyên tắc: mỗi trang một URL riêng (F5 không mất trang); trạng thái buổi học và trạng thái tiền luôn hiện bằng nhãn có chữ; các thao tác hiện theo quyền thực tế của người xem (`actions` do backend tính); đếm ngược giữ chỗ tính theo đồng hồ máy chủ. Nút đổi sáng/tối và VI/EN nằm ở thanh trên hoặc menu tài khoản.
 
 ## 10. Triển khai
 
@@ -555,6 +562,10 @@ Mọi response có dạng `{ success, data, message, errorCode }`. Phân trang t
 | M5 - Thông báo | `GET` | `/api/notifications/counts` | JWT |
 | M5 - Thông báo | `POST` | `/api/notifications/read-all` | JWT |
 | M5 - Thông báo | `POST` | `/api/notifications/{id}/read` | JWT |
+| M5 - Thông báo đẩy | `GET` | `/api/push/public-key` | Công khai |
+| M5 - Thông báo đẩy | `GET` | `/api/push/status` | JWT |
+| M5 - Thông báo đẩy | `POST` | `/api/push/subscribe` | JWT |
+| M5 - Thông báo đẩy | `POST` | `/api/push/unsubscribe` | JWT |
 | M5 - Tranh chấp | `GET` | `/api/admin/disputes` | JWT |
 | M5 - Tranh chấp | `POST` | `/api/admin/disputes/{id}/resolve` | JWT |
 | M5 - Tranh chấp | `POST` | `/api/disputes` | JWT |
@@ -576,9 +587,12 @@ Mọi response có dạng `{ success, data, message, errorCode }`. Phân trang t
 | 400 | `INVALID_TRANSITION` | Buổi học không thể chuyển sang trạng thái yêu cầu |
 | 400 | `HOLD_EXPIRED` | Hết thời gian giữ chỗ |
 | 400 | `CANNOT_CANCEL`, `CANNOT_CONFIRM`, `CANNOT_DISPUTE` | Thao tác không hợp lệ ở trạng thái hiện tại |
+| 400 | `TOO_MANY_HOLDS` | Đang giữ quá số buổi chưa thanh toán cho phép |
+| 400 | `INVALID_FILE` | File tải lên không phải ảnh/PDF hợp lệ |
 | 400 | `INSUFFICIENT_BALANCE` | Số dư ví không đủ |
 | 401 | `UNAUTHORIZED`, `TOKEN_INVALID`, `INVALID_CREDENTIALS` | Chưa đăng nhập / phiên hết hạn / sai mật khẩu |
 | 403 | `FORBIDDEN`, `EMAIL_NOT_VERIFIED`, `ACCOUNT_LOCKED` | Không đủ quyền / chưa xác thực / bị khóa |
 | 404 | `NOT_FOUND` | Không tìm thấy |
-| 409 | `SLOT_TAKEN`, `EMAIL_TAKEN`, `DUPLICATE` | Xung đột dữ liệu |
+| 409 | `SLOT_TAKEN`, `STUDENT_TIME_CLASH`, `EMAIL_TAKEN`, `DUPLICATE` | Xung đột dữ liệu |
 | 429 | `OTP_TOO_FREQUENT` | Gửi OTP quá nhanh |
+| 429 | `TOO_MANY_REQUESTS` | Gọi API quá số lần cho phép trong một phút |

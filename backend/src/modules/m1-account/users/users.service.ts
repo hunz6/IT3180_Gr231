@@ -19,7 +19,6 @@ export interface UserQuery {
   size?: number;
 }
 
-/** Quản lý người dùng phía admin */
 @Injectable()
 export class UsersService {
   constructor(
@@ -27,7 +26,7 @@ export class UsersService {
     private readonly events: EventEmitter2,
   ) {}
 
-  /** Báo các module khác (M3 hủy/hoàn tiền các buổi học còn mở của người này) */
+  // M3 sẽ hủy và hoàn tiền các buổi còn mở
   private async deactivated(userId: number, reason: UserDeactivatedEvent['reason']) {
     await this.events.emitAsync(EVENTS.USER_DEACTIVATED, { userId, reason } satisfies UserDeactivatedEvent);
   }

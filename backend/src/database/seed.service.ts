@@ -44,11 +44,7 @@ export const DEMO_ACCOUNTS = {
   student: 'hocvien@tutorhub.vn',
 };
 
-/**
- * Dữ liệu mẫu: 1 admin, 50 gia sư, 30 học viên, buổi học ở mọi trạng thái, đánh giá,
- * hội thoại, giao dịch ví. Tiền đi qua EscrowService/WalletService thật nên sổ cái luôn khớp.
- * Tự chạy khi khởi động nếu bảng users trống (SEED_ON_START=true), hoặc chạy tay: npm run seed
- */
+// Tạo dữ liệu mẫu. Tự chạy khi bảng users trống (SEED_ON_START=true) hoặc npm run seed.
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
   private readonly logger = new Logger('Seed');
@@ -83,7 +79,7 @@ export class SeedService implements OnApplicationBootstrap {
     this.r = rng();
     await this.clock.reset();
     await this.configs.init();
-    await this.tutors.onModuleInit(); // môn học
+    await this.tutors.onModuleInit();
     await this.wallets.ensureSystemWallets();
 
     const hash = await bcrypt.hash(PASSWORD, 10);
@@ -91,7 +87,7 @@ export class SeedService implements OnApplicationBootstrap {
     const mkUser = (email: string, fullName: string, role: Role, phone?: string) =>
       users.save(users.create({ email, fullName, role, passwordHash: hash, status: UserStatus.ACTIVE, phone: phone ?? `09${this.r.int(10000000, 99999999)}` }));
 
-    // ---------------------------------------------------------------- Tài khoản
+    // Tài khoản
     const admin = await mkUser(DEMO_ACCOUNTS.admin, 'Quản trị TutorHub', Role.ADMIN, '0900000000');
     const demoTutor = await mkUser(DEMO_ACCOUNTS.tutor, 'Nguyễn Thu Trang', Role.TUTOR, '0912000111');
     const demoStudent = await mkUser(DEMO_ACCOUNTS.student, 'Phạm Minh Khôi', Role.STUDENT, '0987000222');
@@ -99,11 +95,10 @@ export class SeedService implements OnApplicationBootstrap {
     const studentsU: User[] = [demoStudent];
     for (let i = 1; i <= 49; i++) tutorsU.push(await mkUser(`giasu${String(i).padStart(2, '0')}@tutorhub.vn`, this.name(), Role.TUTOR));
     for (let i = 1; i <= 29; i++) studentsU.push(await mkUser(`hocvien${String(i).padStart(2, '0')}@tutorhub.vn`, this.name(), Role.STUDENT));
-    // Một vài tài khoản để demo màn hình quản lý người dùng
     const locked = studentsU[29 - 1];
     await users.update({ id: locked.id }, { status: UserStatus.LOCKED });
 
-    // ---------------------------------------------------------------- Hồ sơ gia sư
+    // Hồ sơ gia sư
     const subjects = await this.ds.getRepository(Subject).find();
     const byGroup = (g: string) => subjects.filter((s) => s.groupName === g);
     const certFile = this.ensureCertificateFile();
@@ -164,7 +159,7 @@ export class SeedService implements OnApplicationBootstrap {
     const approved = profiles.filter((p) => p.status === TutorProfileStatus.APPROVED);
     const demoProfile = profiles[0];
 
-    // ---------------------------------------------------------------- Lịch trống
+    // Lịch trống
     const demoRules = [
       { type: AvailabilityRuleType.WEEKLY, dayOfWeek: 2, startTime: '19:00', endTime: '21:00' },
       { type: AvailabilityRuleType.WEEKLY, dayOfWeek: 4, startTime: '19:00', endTime: '21:00' },
@@ -190,11 +185,11 @@ export class SeedService implements OnApplicationBootstrap {
       }
     }
 
-    // ---------------------------------------------------------------- Lịch sử buổi học (đã qua)
+    // Buổi học đã qua
     const now = Date.now();
     const studentPool = studentsU.slice(0, 28);
     let completed = 0;
-    // Buổi đã hoàn tất trải đều 5 tháng gần nhất -> biểu đồ doanh thu có dữ liệu
+    // rải đều 5 tháng để biểu đồ có dữ liệu
     for (const p of approved) {
       const isDemo = p.id === demoProfile.id;
       const n = isDemo ? 14 : this.r.int(0, 5);
@@ -208,22 +203,21 @@ export class SeedService implements OnApplicationBootstrap {
       }
     }
 
-    // Các trạng thái đặc biệt để demo
     const other = approved[3];
-    // Chờ xác nhận: học viên demo vừa học xong 3 giờ trước
+    // đang chờ xác nhận
     await this.historical(demoProfile, demoStudent, this.lessonStart(now - DAY, 14), 2, 'AWAITING');
     await this.historical(other, studentsU[5], this.lessonStart(now - DAY, 19), 2, 'AWAITING');
-    // Đang tranh chấp (tiền đóng băng) — gia sư demo có thể phản hồi, admin xử lý
+    // đang khiếu nại
     await this.historical(demoProfile, studentsU[7], this.lessonStart(now - 2 * DAY, 19), 2, 'DISPUTED');
-    // Tranh chấp đã xử lý: hoàn tiền
+    // khiếu nại đã hoàn tiền
     await this.historical(approved[5], studentsU[3], this.lessonStart(now - 12 * DAY, 18), 1.5, 'REFUNDED');
-    // Hủy sớm được hoàn 100%
+    // hủy sớm
     await this.historical(approved[6], demoStudent, this.lessonStart(now - 20 * DAY, 19), 2, 'CANCELLED');
-    // Hết hạn giữ chỗ (không thanh toán)
+    // hết hạn giữ chỗ
     await this.historical(approved[7], demoStudent, this.lessonStart(now - 9 * DAY, 9), 2, 'EXPIRED');
     await this.historical(demoProfile, studentsU[9], this.lessonStart(now - 4 * DAY, 8), 2, 'EXPIRED');
 
-    // ---------------------------------------------------------------- Buổi sắp tới: đi qua luồng thật (đặt -> thanh toán mock)
+    // Buổi sắp tới, đi qua đúng luồng đặt và thanh toán
     const asUser = (u: User): AuthUser => ({ id: u.id, email: u.email, role: u.role, fullName: u.fullName });
     const book = async (student: User, profile: TutorProfile, nth: number, pay: boolean) => {
       const slots = await this.availability.publicSlots(profile.id);
@@ -240,19 +234,19 @@ export class SeedService implements OnApplicationBootstrap {
     await book(studentsU[2], demoProfile, 1, true);
     for (const p of approved.slice(1, 13)) await book(this.r.pick(studentPool.slice(1)), p, 0, true);
 
-    // ---------------------------------------------------------------- Đánh giá -> điểm trung bình, số buổi đã dạy
+    // Đánh giá
     for (const p of approved) await this.tutors.recalcRating(p.id);
     await this.ds.query(
       `UPDATE tutor_profiles tp SET completedLessons = (SELECT COUNT(*) FROM bookings b WHERE b.tutorProfileId = tp.id AND b.status = 'COMPLETED')`,
     );
 
-    // ---------------------------------------------------------------- Rút tiền của gia sư demo
+    // Rút tiền
     const w1 = await this.withdrawals.request(demoTutor.id, { amount: 1_000_000, bankName: 'Vietcombank', bankAccount: '0011004567890', accountHolder: 'NGUYEN THU TRANG' });
     await this.withdrawals.approve(admin.id, w1.id, 'Đã chuyển khoản (mô phỏng)');
     await this.withdrawals.request(demoTutor.id, { amount: 500_000, bankName: 'Vietcombank', bankAccount: '0011004567890', accountHolder: 'NGUYEN THU TRANG' });
     await this.ds.query(`UPDATE withdrawals SET createdAt = ?, reviewedAt = ? WHERE id = ?`, [new Date(now - 10 * DAY), new Date(now - 9 * DAY), w1.id]);
 
-    // ---------------------------------------------------------------- Hội thoại
+    // Hội thoại
     const conv = await this.chat.start(asUser(demoStudent), demoTutor.id);
     for (const [fromStudent, text] of CHAT_SCRIPT) {
       await this.chat.send(asUser(fromStudent ? demoStudent : demoTutor), conv.id, text);
@@ -265,14 +259,13 @@ export class SeedService implements OnApplicationBootstrap {
       await this.chat.send(asUser(s), c.id, 'Chào thầy/cô, em muốn hỏi lịch học cuối tuần ạ.');
       await this.chat.send(asUser(tu), c.id, 'Chào em, cuối tuần mình còn trống, em xem lịch trên hồ sơ và đặt nhé.');
     }
-    // Chat giữa 2 bên đang tranh chấp (admin xem làm bằng chứng)
+    // hai bên đang khiếu nại cũng cần có tin nhắn
     const disputant = studentsU[7];
     const dc = await this.chat.start(asUser(disputant), demoTutor.id);
     await this.chat.send(asUser(disputant), dc.id, 'Cô ơi em vào phòng học rồi mà chưa thấy cô ạ?');
     await this.chat.send(asUser(disputant), dc.id, 'Em chờ 30 phút rồi cô ạ.');
     await this.chat.send(asUser(demoTutor), dc.id, 'Cô xin lỗi em, hôm đó nhà cô mất mạng đột ngột. Cô dạy bù cho em được không?');
 
-    // ---------------------------------------------------------------- Dọn dẹp
     await this.notifications.notify(demoStudent.id, { type: NotificationType.SYSTEM, title: 'Chào mừng bạn đến với TutorHub', body: 'Tìm gia sư, đặt lịch và thanh toán an toàn: học phí chỉ chuyển cho gia sư khi bạn xác nhận buổi học.', link: '/tutors' });
     await this.ds.query('DELETE FROM dev_mails');
     const inv = await this.wallets.checkInvariants();
@@ -282,13 +275,10 @@ export class SeedService implements OnApplicationBootstrap {
     return { tutors: tutorsU.length, students: studentsU.length, completed, invariants: inv };
   }
 
-  // Hỗ trợ
-
   private name() {
     return `${this.r.pick(HO)} ${this.r.pick(DEM)} ${this.r.pick(TEN)}`;
   }
 
-  /** Giờ bắt đầu buổi học tròn giờ (giờ VN) của một ngày trong quá khứ */
   private lessonStart(dayMs: number, vnHour?: number) {
     const h = vnHour ?? this.r.pick([8, 9, 14, 17, 18, 19, 19, 20]);
     const vnDay = new Date(dayMs + 7 * HOUR).toISOString().slice(0, 10);
@@ -304,12 +294,9 @@ export class SeedService implements OnApplicationBootstrap {
     return '/uploads/certificates/seed-certificate.pdf';
   }
 
-  /**
-   * Tạo một buổi học trong quá khứ với dòng tiền đi qua EscrowService thật.
-   * Sau đó chỉnh lại các mốc thời gian (paidAt, createdAt của sổ cái) cho khớp lịch sử.
-   */
+  // Tạo buổi học đã qua rồi sửa lại các mốc thời gian
   private async historical(profile: TutorProfile, student: User, startAt: Date, hours: number, target: 'COMPLETED' | 'AWAITING' | 'DISPUTED' | 'REFUNDED' | 'CANCELLED' | 'EXPIRED', review = false) {
-    // Tránh trùng giờ với buổi đã có của gia sư: lùi 1 ngày nếu trùng
+    // trùng giờ thì lùi 1 ngày
     while (await this.ds.getRepository(Slot).existsBy({ tutorProfileId: profile.id, startAt })) {
       startAt = new Date(startAt.getTime() - DAY);
     }
@@ -424,7 +411,6 @@ export class SeedService implements OnApplicationBootstrap {
         doneAt = cancelledAt;
       }
 
-      // Đưa mốc thời gian sổ cái về đúng lịch sử
       await m.query(`UPDATE wallet_transactions SET createdAt = ? WHERE bookingId = ? AND type = 'PAYMENT_IN'`, [paidAt, b.id]);
       await m.query(`UPDATE wallet_transactions SET createdAt = ? WHERE bookingId = ? AND type <> 'PAYMENT_IN'`, [doneAt, b.id]);
       await m.query(`UPDATE payments SET releasedAt = IF(releasedAt IS NULL, NULL, ?), refundedAt = IF(refundedAt IS NULL, NULL, ?) WHERE id = ?`, [doneAt, doneAt, p.id]);

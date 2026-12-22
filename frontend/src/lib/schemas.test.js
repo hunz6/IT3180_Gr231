@@ -6,7 +6,7 @@ const firstError = (schema, data) => {
   const r = schema.safeParse(data);
   if (r.success) return null;
   const out = {};
-  for (const i of r.error.issues) out[i.path.join('.')] ??= i.message; // giống zodResolver: lấy lỗi đầu tiên của mỗi ô
+  for (const i of r.error.issues) out[i.path.join('.')] ??= i.message;
   return out;
 };
 

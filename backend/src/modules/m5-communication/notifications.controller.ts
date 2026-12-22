@@ -21,7 +21,6 @@ export class NotificationsController {
     return this.svc.list(u.id, q);
   }
 
-  /** Số thông báo + tin nhắn chưa đọc (cho chuông và menu) */
   @Get('counts')
   counts(@CurrentUser() u: AuthUser) {
     return this.svc.counts(u.id);

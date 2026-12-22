@@ -20,7 +20,7 @@ export class Notification extends Timestamped {
   @Column({ type: 'varchar', length: 1000, nullable: true })
   body: string | null;
 
-  /** Đường dẫn trong frontend, vd. /app/bookings/12 */
+  // vd. /app/bookings/12
   @Column({ type: 'varchar', length: 255, nullable: true })
   link: string | null;
 

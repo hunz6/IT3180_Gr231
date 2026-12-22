@@ -1,8 +1,6 @@
-// M5 - Nhắn tin, Thông báo & Tranh chấp
 import { http } from './client';
 
 export const chatApi = {
-  /** Mở (hoặc lấy lại) hội thoại với người dùng kia: học viên <-> gia sư */
   start: (userId) => http.post('/conversations', { userId }),
   list: () => http.get('/conversations'),
   messages: (id, params) => http.get(`/conversations/${id}/messages`, params),

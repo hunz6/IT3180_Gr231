@@ -9,15 +9,8 @@ import { splitCommission } from './commission';
 import { Payment } from './entities/payment.entity';
 import { ESCROW_WALLET, PLATFORM_WALLET, WalletService } from './wallet.service';
 
-/**
- * Cơ chế giữ tiền (escrow). Mọi hàm nhận EntityManager của transaction bên gọi,
- * để thay đổi trạng thái buổi học và dòng tiền cùng thành công hoặc cùng thất bại.
- *
- *   hold    : học viên trả -> ví ESCROW (+)                         HELD
- *   release : ESCROW (-) -> gia sư (+ phần còn lại) & PLATFORM (+ hoa hồng)   RELEASED
- *   refund  : ESCROW (-) -> ví học viên (+)                          REFUNDED
- *   freeze  : giữ nguyên tiền, chặn tự giải ngân                      FROZEN
- */
+// Giữ tiền hộ cho tới khi buổi học xong. Các hàm nhận manager của bên gọi
+// để trạng thái buổi học và tiền nằm chung một transaction.
 @Injectable()
 export class EscrowService {
   constructor(
@@ -26,7 +19,6 @@ export class EscrowService {
     private readonly clock: ClockService,
   ) {}
 
-  /** Khoản thanh toán thành công của buổi học (khóa dòng để xử lý tuần tự) */
   async lockPaymentOf(manager: EntityManager, bookingId: number): Promise<Payment | null> {
     return manager.findOne(Payment, { where: { bookingId, status: PaymentStatus.SUCCESS }, lock: { mode: 'pessimistic_write' } });
   }
@@ -70,7 +62,7 @@ export class EscrowService {
 
   async refund(manager: EntityManager, bookingId: number) {
     const p = await this.lockPaymentOf(manager, bookingId);
-    if (!p) return null; // chưa trả tiền thì không có gì để hoàn
+    if (!p) return null; // chưa trả tiền
     return this.refundPayment(manager, p);
   }
 

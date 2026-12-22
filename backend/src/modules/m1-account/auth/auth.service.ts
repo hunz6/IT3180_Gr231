@@ -26,7 +26,6 @@ export class AuthService {
     return email.trim().toLowerCase();
   }
 
-  /** Đăng ký: tạo tài khoản chờ xác thực + gửi OTP qua email */
   async register(dto: RegisterDto) {
     const email = this.normalize(dto.email);
     const existing = await this.users.findOne({ where: { email }, withDeleted: true });
@@ -35,7 +34,7 @@ export class AuthService {
       if (existing.status !== UserStatus.PENDING_VERIFICATION || existing.deletedAt) {
         throw conflict('EMAIL_TAKEN', 'Email đã được sử dụng');
       }
-      // Đăng ký lại khi chưa xác thực: cập nhật thông tin, gửi mã mới
+      // đăng ký lại khi chưa xác thực thì cập nhật thông tin, gửi mã mới
       Object.assign(existing, { passwordHash, fullName: dto.fullName.trim(), phone: dto.phone ?? null, role: dto.role });
       await this.users.save(existing);
     } else {
@@ -64,12 +63,10 @@ export class AuthService {
     return { email, ...this.mailboxTicket(email) };
   }
 
-  /** Chế độ demo: vé để người vừa đăng ký xem mã OTP đăng ký của chính email này trong hộp thư demo */
   private mailboxTicket(email: string): { mailboxTicket?: string } {
     return mailboxEnabled() ? { mailboxTicket: issueMailboxTicket(this.jwt, email) } : {};
   }
 
-  /** Xác thực OTP đăng ký -> kích hoạt tài khoản và đăng nhập luôn */
   async verifyRegister(emailRaw: string, code: string) {
     const email = this.normalize(emailRaw);
     const user = await this.users.findOne({ where: { email } });
@@ -101,7 +98,7 @@ export class AuthService {
     return this.issueToken(user);
   }
 
-  /** Quên mật khẩu: luôn trả cùng một thông báo để không lộ email nào có tồn tại */
+  // Luôn trả cùng một thông báo để không lộ email nào có tài khoản
   async forgotPassword(emailRaw: string) {
     const email = this.normalize(emailRaw);
     const user = await this.users.findOne({ where: { email } });
@@ -117,8 +114,8 @@ export class AuthService {
     if (!user) throw badRequest('OTP_INVALID', 'Mã OTP không đúng');
     await this.otp.verify(email, OtpPurpose.RESET_PASSWORD, dto.code);
     user.passwordHash = await bcrypt.hash(dto.newPassword, 10);
-    if (user.status === UserStatus.PENDING_VERIFICATION) user.status = UserStatus.ACTIVE; // đã chứng minh sở hữu email
-    user.tokenVersion = (user.tokenVersion ?? 0) + 1; // đăng xuất mọi thiết bị
+    if (user.status === UserStatus.PENDING_VERIFICATION) user.status = UserStatus.ACTIVE;
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1; // đăng xuất các thiết bị khác
     await this.users.save(user);
     return { message: 'Đặt lại mật khẩu thành công, các phiên đăng nhập cũ đã bị đăng xuất' };
   }
@@ -129,9 +126,9 @@ export class AuthService {
       throw badRequest('WRONG_PASSWORD', 'Mật khẩu hiện tại không đúng');
     }
     user.passwordHash = await bcrypt.hash(dto.newPassword, 10);
-    user.tokenVersion = (user.tokenVersion ?? 0) + 1; // các thiết bị khác bị đăng xuất
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await this.users.save(user);
-    // Trả token mới để thiết bị đang dùng vẫn đăng nhập tiếp
+    // cấp token mới cho thiết bị đang dùng
     return { message: 'Đổi mật khẩu thành công, các thiết bị khác đã bị đăng xuất', ...this.issueToken(user) };
   }
 
@@ -152,7 +149,7 @@ export class AuthService {
   async setAvatar(userId: number, url: string) {
     const before = await this.users.findOne({ where: { id: userId }, select: { id: true, avatarUrl: true } });
     await this.users.update({ id: userId }, { avatarUrl: url });
-    // Xóa ảnh cũ do người dùng upload (không đụng tới ảnh mẫu hay link ngoài)
+    // chỉ xóa ảnh do người dùng tải lên
     const old = before?.avatarUrl;
     if (old && old !== url && old.startsWith('/uploads/avatars/')) {
       await unlink(join(process.cwd(), cfg().uploadDir, 'avatars', basename(old))).catch(() => undefined);

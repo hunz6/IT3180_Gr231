@@ -21,7 +21,7 @@ export function VerifyOtpPage() {
   const sentOnce = useRef(false);
 
   useEffect(() => {
-    // Từ trang đăng nhập chuyển sang (tài khoản chưa xác thực): gửi mã mới
+    // từ trang đăng nhập sang thì gửi mã mới
     if (params.get('resend') && !sentOnce.current) {
       sentOnce.current = true;
       authApi

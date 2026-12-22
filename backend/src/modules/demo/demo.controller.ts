@@ -13,11 +13,7 @@ class TravelDto {
   @ApiProperty({ example: 48 }) @Type(() => Number) @IsNumber() @Min(-24 * 30) @Max(24 * 30) hours: number;
 }
 
-/**
- * Công cụ demo: "tua thời gian" để trình diễn các mốc tự động
- * (hết giờ giữ chỗ, hết giờ học, tự giải ngân sau 48h) mà không phải chờ thật.
- * Chỉ bật khi DEMO_MODE=true.
- */
+// Tua thời gian để demo các bước tự động, chỉ bật khi DEMO_MODE=true
 @ApiTags('Demo')
 @ApiBearerAuth()
 @Roles(Role.ADMIN)

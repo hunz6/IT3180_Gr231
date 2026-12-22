@@ -1,11 +1,10 @@
-// Chạy trước mỗi file test: thêm matcher của jest-dom (toBeInTheDocument, toHaveClass…)
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
 afterEach(() => cleanup());
 
-// jsdom chưa có các API trình duyệt mà Radix UI cần
+// jsdom thiếu mấy API này, Radix UI cần
 if (!window.matchMedia) {
   window.matchMedia = (query) => ({
     matches: false,
@@ -31,6 +30,5 @@ if (!Element.prototype.hasPointerCapture) {
   Element.prototype.scrollIntoView = () => {};
 }
 
-// Kiểm thử chạy bằng tiếng Việt bất kể ngôn ngữ của máy
 import i18n from '../i18n';
 await i18n.changeLanguage('vi');

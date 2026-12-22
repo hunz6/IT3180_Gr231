@@ -1,5 +1,3 @@
-// Danh mục dùng chung: môn học, cấp học, khu vực (TP + khu vực quen gọi)
-
 export const SUBJECT_SEED: { name: string; slug: string; groupName: string }[] = [
   { name: 'Toán', slug: 'toan', groupName: 'Phổ thông' },
   { name: 'Ngữ văn', slug: 'ngu-van', groupName: 'Phổ thông' },

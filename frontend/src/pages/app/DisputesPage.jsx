@@ -7,7 +7,6 @@ import { date, money } from '../../utils/format';
 import { DISPUTE_CATEGORY, DISPUTE_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
-/** Danh sách khiếu nại của học viên / khiếu nại về buổi dạy của gia sư */
 export function DisputesPage() {
   const { user } = useAuth();
   const navigate = useNavigate();

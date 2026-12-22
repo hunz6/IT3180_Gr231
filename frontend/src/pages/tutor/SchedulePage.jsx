@@ -15,14 +15,14 @@ const addDays = (key, n) => {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 };
-/** Thứ Hai của tuần chứa ngày key */
+// thứ Hai của tuần chứa ngày key
 const mondayOf = (key) => {
   const dow = new Date(`${key}T00:00:00Z`).getUTCDay() || 7;
   return addDays(key, 1 - dow);
 };
 const label = (key, opt) => new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, ...opt }).format(new Date(`${key}T12:00:00+07:00`));
 
-// Các mốc giờ 15 phút một, từ 06:00 tới 23:00 (khung giờ hợp lệ của hệ thống)
+// mốc 15 phút, từ 06:00 tới 23:00
 const TIMES = Array.from({ length: (23 - 6) * 4 + 1 }, (_, i) => {
   const m = 6 * 60 + i * 15;
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -144,7 +144,7 @@ export function SchedulePage() {
                     value={form.startTime}
                     onChange={(e) => {
                       const startTime = e.target.value;
-                      // Giờ kết thúc phải sau giờ bắt đầu: tự đẩy lên 2 tiếng nếu đang sai
+                      // giờ kết thúc phải sau giờ bắt đầu
                       const endTime = form.endTime > startTime ? form.endTime : TIMES[Math.min(TIMES.indexOf(startTime) + 8, TIMES.length - 1)];
                       setForm({ ...form, startTime, endTime });
                     }}

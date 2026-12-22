@@ -1,15 +1,11 @@
-/**
- * Chính sách hủy buổi học đã thanh toán (hàm thuần, có unit test):
- *  - Gia sư hủy: luôn hoàn 100% cho học viên, slot bị hủy.
- *  - Học viên hủy trước giờ học >= fullRefundHours: hoàn 100%, slot mở lại cho người khác.
- *  - Học viên hủy muộn hơn: không hoàn, tiền giải ngân cho gia sư (trừ hoa hồng), slot bị hủy.
- */
+// Gia sư hủy: hoàn 100%.
+// Học viên hủy trước fullRefundHours giờ: hoàn 100%, muộn hơn thì không hoàn.
 export type CancelActor = 'STUDENT' | 'TUTOR';
 
 export interface CancelDecision {
-  refundAmount: number; // số tiền hoàn cho học viên
-  releaseToTutor: boolean; // true = giải ngân cho gia sư thay vì hoàn
-  reopenSlot: boolean; // slot có mở lại cho người khác đặt không
+  refundAmount: number;
+  releaseToTutor: boolean; // chuyển tiền cho gia sư
+  reopenSlot: boolean; // mở lại slot cho người khác
   refundPercent: number;
 }
 

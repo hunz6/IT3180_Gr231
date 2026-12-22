@@ -1,4 +1,3 @@
-// M3 - Lịch trống & Đặt lịch
 import { http } from './client';
 
 export const availabilityApi = {

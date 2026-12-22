@@ -4,7 +4,6 @@ import { map } from 'rxjs';
 import { ApiResponse } from '../api-response';
 import { RAW_RESPONSE_KEY } from '../decorators';
 
-/** Tự bọc kết quả controller vào ApiResponse.ok(...) */
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
   constructor(private readonly reflector: Reflector) {}

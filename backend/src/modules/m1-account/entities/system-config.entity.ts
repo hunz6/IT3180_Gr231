@@ -1,6 +1,5 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
-/** Cấu hình hệ thống dạng key/value (admin sửa được) */
 @Entity('system_configs')
 export class SystemConfig {
   @PrimaryColumn({ length: 100 })

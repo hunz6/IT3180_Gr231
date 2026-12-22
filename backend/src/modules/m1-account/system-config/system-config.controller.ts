@@ -30,7 +30,7 @@ export class SystemConfigController {
     return this.configs.update(key, dto.value);
   }
 
-  /** Thông số công khai để frontend hiển thị chính sách (hoa hồng, hủy, giữ slot...) */
+  // công khai để frontend hiện chính sách
   @Public()
   @Get('policies')
   policies() {

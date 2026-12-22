@@ -28,7 +28,7 @@ describe('Sinh slot từ lịch trống (giờ Việt Nam)', () => {
   });
 
   it('bỏ qua buổi đã bắt đầu trong ngày hôm nay', () => {
-    // Hôm nay Thứ Bảy, lịch 08:00 đã qua -> buổi đầu là Thứ Bảy tuần sau
+    // 08:00 hôm nay đã qua nên buổi đầu rơi vào tuần sau
     const occ = generateOccurrences({ type: AvailabilityRuleType.WEEKLY, dayOfWeek: 6, date: null, startTime: '08:00', endTime: '10:00' }, now, 2);
     expect(occ[0].startAt.toISOString()).toBe('2026-10-10T01:00:00.000Z');
   });

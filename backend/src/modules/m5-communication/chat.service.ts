@@ -10,10 +10,7 @@ import { Conversation } from './entities/conversation.entity';
 import { Message } from './entities/message.entity';
 import { RealtimeGateway } from './realtime.gateway';
 
-/**
- * Chat 1-1 học viên <-> gia sư. Tin nhắn gửi qua REST, server đẩy realtime qua Socket.IO
- * ("message:new") tới cả hai người. Lịch sử lưu DB để admin xem khi xử lý tranh chấp.
- */
+// Gửi tin qua REST, đẩy cho hai bên qua Socket.IO
 @Injectable()
 export class ChatService {
   constructor(
@@ -24,7 +21,6 @@ export class ChatService {
     private readonly gateway: RealtimeGateway,
   ) {}
 
-  /** Mở (hoặc lấy lại) hội thoại với người kia */
   async start(viewer: AuthUser, otherUserId: number) {
     if (!otherUserId || otherUserId === viewer.id) throw badRequest('INVALID_RECIPIENT', 'Người nhận không hợp lệ');
     const other = await this.users.findOneBy({ id: otherUserId });
@@ -36,7 +32,7 @@ export class ChatService {
       studentId = viewer.id;
       tutorUserId = other.id;
     } else if (viewer.role === Role.TUTOR && other.role === Role.STUDENT) {
-      // Gia sư chỉ nhắn được học viên đã từng đặt lịch với mình (tránh spam)
+      // tránh gia sư spam học viên
       const hasBooking = await this.ds.getRepository(Booking).exists({ where: { studentId: other.id, tutorUserId: viewer.id } });
       const existing = await this.convs.findOneBy({ studentId: other.id, tutorUserId: viewer.id });
       if (!hasBooking && !existing) throw forbidden('Bạn chỉ nhắn được học viên đã đặt lịch hoặc đã nhắn cho bạn');
@@ -120,7 +116,7 @@ export class ChatService {
     return { updated: res.affected ?? 0 };
   }
 
-  /** Cho admin xem hội thoại giữa 2 bên khi xử lý tranh chấp */
+  // admin xem khi xử lý khiếu nại
   async between(studentId: number, tutorUserId: number) {
     const c = await this.convs.findOneBy({ studentId, tutorUserId });
     if (!c) return { conversationId: null, messages: [] };

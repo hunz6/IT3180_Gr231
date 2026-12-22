@@ -1,4 +1,3 @@
-// M5 - Tranh chấp
 import { http } from './client';
 
 export const disputeApi = {

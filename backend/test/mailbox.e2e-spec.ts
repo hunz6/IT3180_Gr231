@@ -1,6 +1,3 @@
-/**
- * Hộp thư demo (/api/dev/mails) không được lộ mã OTP / mã đặt lại mật khẩu cho người lạ.
- */
 import { JwtService } from '@nestjs/jwt';
 import { Role } from '../src/common/enums';
 import { auth, createApp, createUser, Ctx, login, student } from './helpers';
@@ -49,13 +46,12 @@ describe('Hộp thư demo', () => {
   it('không ai chưa đăng nhập xem được mã đặt lại mật khẩu (kể cả có vé của chính email đó)', async () => {
     const admin = await createUser(ctx, Role.ADMIN, 'Admin');
     await ctx.http().post('/api/auth/forgot-password').send({ email: admin.email }).expect(200);
-    // Vé không phát cho quên mật khẩu
     const f = await ctx.http().post('/api/auth/forgot-password').send({ email: `x${Date.now()}@test.vn` }).expect(200);
     expect(f.body.data.mailboxTicket).toBeUndefined();
-    // Tự ký vé cho email admin bằng khóa đăng nhập (đoán sai khóa) -> bị từ chối
+    // tự ký vé bằng khóa đăng nhập thì bị từ chối
     const forged = ctx.app.get(JwtService).sign({ purpose: 'mailbox', email: admin.email });
     await mails({ ticket: forged }).expect(401);
-    // Vé thật của một email khác không mở được thư của admin
+    // vé của email khác
     const ticket = await register(`hopthu-c-${Date.now()}@test.vn`);
     const r = await mails({ ticket }).expect(200);
     expect(r.body.data.items.some((m: any) => m.to === admin.email)).toBe(false);

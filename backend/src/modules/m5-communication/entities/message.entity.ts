@@ -13,7 +13,7 @@ export class Message extends Timestamped {
   @Column()
   senderId: number;
 
-  /** Người nhận (để đếm tin chưa đọc nhanh) */
+  // để đếm tin chưa đọc
   @Index()
   @Column()
   recipientId: number;

@@ -1,13 +1,8 @@
 // @ts-check
-//  HTTP client dùng chung
-//  - Tự gắn JWT (Authorization: Bearer ...)
-//  - Backend luôn trả ApiResponse { success, data, message, errorCode }
-//  - http.get/post/... trả về `data`, lỗi thì ném ApiError(message, errorCode, status)
 import axios from 'axios';
 
 const AUTH_KEY = 'tutorhub_auth';
 
-/** Lỗi từ API: message để hiện cho người dùng, errorCode để xử lý riêng (vd. EMAIL_NOT_VERIFIED) */
 export class ApiError extends Error {
   /**
    * @param {string} message
@@ -23,7 +18,6 @@ export class ApiError extends Error {
 
 /** @typedef {{ token: string, user: Record<string, any> }} AuthState */
 
-/** Phiên đăng nhập lưu trong localStorage */
 export const authStore = {
   /** @returns {AuthState | null} */
   get() {
@@ -38,7 +32,7 @@ export const authStore = {
     try {
       localStorage.setItem(AUTH_KEY, JSON.stringify(value));
     } catch {
-      /* trình duyệt chặn localStorage: phiên chỉ sống trong bộ nhớ */
+      /* localStorage bị chặn */
     }
   },
   clear() {
@@ -101,7 +95,7 @@ async function request(method, url, { params, data, headers } = {}) {
 }
 
 /**
- * Gọi API, trả về cả message (cho các thao tác cần hiện thông báo của backend)
+ * Giống request nhưng trả cả message
  * @param {'get' | 'post' | 'put' | 'patch' | 'delete'} method
  * @param {string} url
  * @param {any} [data]

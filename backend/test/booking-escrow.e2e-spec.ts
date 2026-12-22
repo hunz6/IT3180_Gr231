@@ -1,12 +1,3 @@
-/**
- * Integration test chạy trên MySQL thật (database tutorhub_test):
- *  - Luồng chính: tìm -> đặt lịch -> trả tiền -> xác nhận -> giải ngân
- *  - Chống đặt trùng khi nhiều người bấm cùng lúc
- *  - IPN gọi lặp chỉ ghi nhận tiền 1 lần; IPN sai chữ ký / sai số tiền
- *  - Hết hạn giữ chỗ + thanh toán tới muộn -> tự hoàn
- *  - Chính sách hủy, tự giải ngân sau 48h, tranh chấp đóng băng tiền
- *  - Bất biến tiền luôn đúng sau mỗi kịch bản
- */
 import { BookingStatus, EscrowStatus, Role, UserStatus } from '../src/common/enums';
 import { User } from '../src/modules/m1-account/entities/user.entity';
 import { ClockService } from '../src/modules/m1-account/system-config/clock.service';
@@ -34,12 +25,11 @@ afterAll(async () => {
 });
 
 afterEach(async () => {
-  // Sau MỌI kịch bản: tiền vào = tiền đang giữ + tiền đã chi ra, ví khớp sổ cái
+  // sau mỗi test sổ sách phải khớp
   const inv = await wallets.checkInvariants();
   expect(inv.ok).toBe(true);
 });
 
-/** Đặt lịch + thanh toán qua cổng giả lập */
 async function bookAndPay(studentToken: string, slotId: number) {
   const b = await ctx.http().post('/api/bookings').set(auth(studentToken)).send({ slotId }).expect(201);
   const pay = await ctx.http().post(`/api/payments/bookings/${b.body.data.id}`).set(auth(studentToken)).send({}).expect(201);
@@ -54,19 +44,16 @@ describe('Luồng chính: tìm -> đặt lịch -> trả tiền -> xác nhận -
     const tutor = await approvedTutor(ctx);
     const st = await student(ctx);
 
-    // Tìm thấy gia sư theo môn + khu vực + giá
     const search = await ctx.http().get('/api/tutors').query({ subjectId: tutor.subjectId, city: 'Hà Nội', maxPrice: 250000 }).expect(200);
     expect(search.body.data.items.some((t: any) => t.id === tutor.profile.id)).toBe(true);
 
-    // Đặt lịch -> chờ thanh toán, giữ slot
     const created = await ctx.http().post('/api/bookings').set(auth(st.token)).send({ slotId: tutor.slotId, subjectId: tutor.subjectId }).expect(201);
     expect(created.body.data.status).toBe(BookingStatus.PENDING_PAYMENT);
-    expect(created.body.data.price).toBe(400_000); // 2 giờ x 200k
+    expect(created.body.data.price).toBe(400_000);
     const bookingId = created.body.data.id;
     const slotsAfterHold = await ctx.http().get(`/api/tutors/${tutor.profile.id}/slots`).expect(200);
     expect(slotsAfterHold.body.data.find((s: any) => s.id === tutor.slotId)).toBeUndefined();
 
-    // Thanh toán -> CONFIRMED, tiền HELD trong ví giữ hộ
     const pay = await ctx.http().post(`/api/payments/bookings/${bookingId}`).set(auth(st.token)).send({}).expect(201);
     expect(pay.body.data.paymentUrl).toContain('/payment/mock');
     await ctx.http().post(`/api/payments/mock/${pay.body.data.txnRef}/complete`).set(auth(st.token)).send({ success: true }).expect(200);
@@ -75,17 +62,16 @@ describe('Luồng chính: tìm -> đặt lịch -> trả tiền -> xác nhận -
     expect(b.payment.escrowStatus).toBe(EscrowStatus.HELD);
     expect((await wallets.balances()).ESCROW).toBe(400_000);
 
-    // Chưa học xong thì chưa xác nhận được
+    // chưa học xong thì chưa xác nhận được
     await ctx.http().post(`/api/bookings/${bookingId}/confirm`).set(auth(st.token)).expect(400);
 
-    // Tua qua giờ học -> job chuyển sang chờ xác nhận
+    // tua qua giờ học
     await clock.travel(3 * 24);
     await jobs.runAll();
     b = await detail(st.token, bookingId);
     expect(b.status).toBe(BookingStatus.AWAITING_CONFIRMATION);
     expect(b.actions.canConfirm).toBe(true);
 
-    // Học viên xác nhận -> giải ngân
     b = (await ctx.http().post(`/api/bookings/${bookingId}/confirm`).set(auth(st.token)).expect(200)).body.data;
     expect(b.status).toBe(BookingStatus.COMPLETED);
     expect(b.payment).toMatchObject({ escrowStatus: EscrowStatus.RELEASED, commissionAmount: 40_000, tutorAmount: 360_000 });
@@ -95,7 +81,7 @@ describe('Luồng chính: tìm -> đặt lịch -> trả tiền -> xác nhận -
     expect((await wallets.balances()).ESCROW).toBe(0);
     expect((await wallets.balances()).PLATFORM).toBe(40_000);
 
-    // Đánh giá chỉ được 1 lần sau khi hoàn tất
+    // chỉ đánh giá được 1 lần
     await ctx.http().post('/api/reviews').set(auth(st.token)).send({ bookingId, rating: 5, comment: 'Rất hay' }).expect(201);
     await ctx.http().post('/api/reviews').set(auth(st.token)).send({ bookingId, rating: 4 }).expect(400);
     const t = (await ctx.http().get(`/api/tutors/${tutor.profile.id}`).expect(200)).body.data;
@@ -124,7 +110,7 @@ describe('Cổng thanh toán', () => {
     const { bookingId, txnRef, price } = await bookAndPay(st.token, tutor.slotId);
     const payments = ctx.app.get(PaymentsService);
     const again = await payments.handleGatewayResult({ txnRef, success: true, amount: price });
-    expect(again.code).toBe('02'); // đã xác nhận trước đó
+    expect(again.code).toBe('02');
     const ins = await ctx.ds.getRepository(WalletTransaction).countBy({ bookingId, type: 'PAYMENT_IN' as any });
     expect(ins).toBe(1);
   });
@@ -164,10 +150,10 @@ describe('Cổng thanh toán', () => {
     await clock.travel(0.5);
     await jobs.runAll();
     expect((await detail(st.token, b.body.data.id)).status).toBe(BookingStatus.EXPIRED);
-    // Slot được mở lại cho người khác
+    // slot mở lại cho người khác
     const slots = await ctx.http().get(`/api/tutors/${tutor.profile.id}/slots`).expect(200);
     expect(slots.body.data.some((s: any) => s.id === tutor.slotId)).toBe(true);
-    // Thanh toán tới muộn
+    // trả tiền trễ
     const r = await ctx.http().post(`/api/payments/mock/${pay.body.data.txnRef}/complete`).set(auth(st.token)).send({ success: true }).expect(200);
     expect(r.body.data.status).toBe('REFUNDED');
     const sw = (await ctx.http().get('/api/wallets/me').set(auth(st.token)).expect(200)).body.data;
@@ -192,7 +178,7 @@ describe('Hủy buổi học theo chính sách', () => {
     const st = await student(ctx);
     const { bookingId } = await bookAndPay(st.token, tutor.slotId);
     const startAt = new Date((await detail(st.token, bookingId)).startAt).getTime();
-    await clock.travel((startAt - clock.now().getTime()) / 3_600_000 - 2); // còn 2 giờ là tới giờ học
+    await clock.travel((startAt - clock.now().getTime()) / 3_600_000 - 2);
     const b = (await ctx.http().post(`/api/bookings/${bookingId}/cancel`).set(auth(st.token)).send({}).expect(200)).body.data;
     expect(b.refundAmount).toBe(0);
     expect(b.payment.escrowStatus).toBe(EscrowStatus.RELEASED);
@@ -247,9 +233,8 @@ describe('Tự giải ngân và tranh chấp', () => {
 
     await clock.travel(72);
     await jobs.runAll();
-    expect((await detail(st.token, bookingId)).status).toBe(BookingStatus.DISPUTED); // không bị tự giải ngân
+    expect((await detail(st.token, bookingId)).status).toBe(BookingStatus.DISPUTED);
 
-    // Học viên/gia sư không tự xử lý được, chỉ admin
     await ctx.http().post(`/api/admin/disputes/${d.body.data.id}/resolve`).set(auth(st.token)).send({ decision: 'REFUND', note: 'Tự xử' }).expect(403);
     await ctx.http().post(`/api/admin/disputes/${d.body.data.id}/resolve`).set(auth(adminToken)).send({ decision: 'REFUND', note: 'Gia sư vắng mặt' }).expect(200);
     const b = await detail(st.token, bookingId);
@@ -263,7 +248,7 @@ describe('Tài khoản', () => {
   it('đăng ký -> OTP -> đăng nhập; tài khoản bị khóa không đăng nhập được', async () => {
     const email = `moi${Date.now()}@test.vn`;
     await ctx.http().post('/api/auth/register').send({ email, password: '123456', fullName: 'Học viên mới', role: 'STUDENT' }).expect(201);
-    await ctx.http().post('/api/auth/login').send({ email, password: '123456' }).expect(403); // chưa xác thực
+    await ctx.http().post('/api/auth/login').send({ email, password: '123456' }).expect(403);
     const mail = await ctx.ds.query('SELECT body FROM dev_mails WHERE toEmail = ? ORDER BY id DESC LIMIT 1', [email]);
     const code = mail[0].body.match(/\d{6}/)[0];
     const v = await ctx.http().post('/api/auth/verify-otp').send({ email, code }).expect(200);

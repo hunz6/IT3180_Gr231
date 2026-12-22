@@ -19,7 +19,6 @@ export class PaymentsController {
     return this.payments.providers();
   }
 
-  /** Học viên bắt đầu thanh toán buổi học -> nhận URL cổng thanh toán */
   @ApiBearerAuth()
   @Roles(Role.STUDENT)
   @Post('bookings/:bookingId')
@@ -34,7 +33,7 @@ export class PaymentsController {
     return this.payments.listMine(u.id, q);
   }
 
-  // ---- Cổng giả lập
+  // Cổng giả lập
   @ApiBearerAuth()
   @Roles(Role.STUDENT)
   @Get('mock/:txnRef')
@@ -50,8 +49,8 @@ export class PaymentsController {
     return this.payments.mockComplete(u.id, txnRef, dto.success);
   }
 
-  // ---- VNPay
-  /** IPN: VNPay gọi server-to-server, trả đúng định dạng { RspCode, Message } */
+  // VNPay
+  // VNPay gọi trực tiếp, phải trả { RspCode, Message }
   @Public()
   @RawResponse()
   @Get('vnpay/ipn')
@@ -59,7 +58,7 @@ export class PaymentsController {
     return this.payments.vnpayIpn(q);
   }
 
-  /** Return URL: trình duyệt quay về sau khi thanh toán -> chuyển tới trang kết quả của frontend */
+  // trình duyệt quay về sau khi thanh toán
   @Public()
   @RawResponse()
   @Get('vnpay/return')
@@ -117,7 +116,6 @@ export class AdminFinanceController {
     private readonly withdrawals: WithdrawalsService,
   ) {}
 
-  /** Số dư ví hệ thống + kiểm tra bất biến tiền */
   @Get('finance/summary')
   async summary() {
     return { balances: await this.wallets.balances(), invariants: await this.wallets.checkInvariants() };

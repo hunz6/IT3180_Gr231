@@ -37,15 +37,12 @@ export class BookingsService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  // Tiện ích chung
-
   private async lock(manager: EntityManager, id: number): Promise<Booking> {
     const b = await manager.findOne(Booking, { where: { id }, lock: { mode: 'pessimistic_write' } });
     if (!b) throw notFound('Không tìm thấy buổi học');
     return b;
   }
 
-  /** Đổi trạng thái theo đúng bảng chuyển trạng thái */
   private async move(manager: EntityManager, b: Booking, to: S, patch: Partial<Booking> = {}) {
     try {
       assertTransition(b.status, to);
@@ -53,12 +50,12 @@ export class BookingsService {
       if (e instanceof InvalidTransitionError) throw badRequest('INVALID_TRANSITION', e.message);
       throw e;
     }
-    // Rời trạng thái chờ thanh toán: các lần thanh toán bỏ dở của buổi này chuyển sang EXPIRED
+    // các lần thanh toán bỏ dở của buổi này không dùng nữa
     if (b.status === S.PENDING_PAYMENT && to !== S.PENDING_PAYMENT) {
       await manager.update(Payment, { bookingId: b.id, status: PaymentStatus.PENDING }, { status: PaymentStatus.EXPIRED });
     }
     Object.assign(b, patch, { status: to });
-    // Hết hiệu lực thì nhả khóa slot để người khác đặt được
+    // nhả slot cho người khác đặt
     if ([S.EXPIRED, S.CANCELLED, S.REFUNDED].includes(to)) b.activeSlotKey = null;
     return manager.save(b);
   }
@@ -75,14 +72,8 @@ export class BookingsService {
     return new Date(b.endAt.getTime() + this.configs.autoReleaseHours() * 3_600_000);
   }
 
-  // Đặt lịch
-
-  /**
-   * Học viên chọn slot -> giữ slot (HELD) trong holdMinutes phút, tạo buổi học PENDING_PAYMENT.
-   * Chống đặt trùng 2 lớp:
-   *   1) UPDATE slots SET status='HELD' WHERE id=? AND status='AVAILABLE' (chỉ 1 request thắng)
-   *   2) UNIQUE(activeSlotKey) trên bảng bookings
-   */
+  // Hai người có thể bấm cùng lúc nên chặn trùng ở 2 chỗ: UPDATE có điều kiện
+  // trên slots và UNIQUE(activeSlotKey) trên bookings.
   async create(student: AuthUser, dto: CreateBookingDto) {
     const now = this.clock.now();
     const booking = await this.ds.transaction(async (manager) => {
@@ -96,7 +87,7 @@ export class BookingsService {
       if (slot.startAt <= now) throw badRequest('SLOT_PASSED', 'Khung giờ này đã qua');
       if (dto.subjectId && !profile.subjects.some((s) => s.id === dto.subjectId)) throw badRequest('INVALID_SUBJECT', 'Gia sư không dạy môn này');
 
-      // Khóa dòng học viên: các lượt đặt của cùng một học viên chạy tuần tự, hai kiểm tra dưới không bị lọt
+      // khóa dòng học viên để các lượt đặt của cùng một người chạy lần lượt
       await manager.findOne(User, { where: { id: student.id }, lock: { mode: 'pessimistic_write' } });
       const holding = await manager.count(Booking, { where: { studentId: student.id, status: S.PENDING_PAYMENT, holdExpiresAt: MoreThan(now) } });
       const maxHolds = this.configs.maxPendingHolds();
@@ -115,7 +106,7 @@ export class BookingsService {
         .getOne();
       if (clash) throw conflict('STUDENT_TIME_CLASH', `Bạn đã có buổi ${clash.code} trùng giờ này`);
 
-      // Lớp 1: cập nhật có điều kiện (optimistic lock theo trạng thái + version)
+      // chỉ một request đổi được từ AVAILABLE sang HELD
       const res = await manager
         .createQueryBuilder()
         .update(Slot)
@@ -130,7 +121,7 @@ export class BookingsService {
         tutorProfileId: profile.id,
         tutorUserId: profile.userId,
         slotId: slot.id,
-        activeSlotKey: slot.id, // Lớp 2: UNIQUE
+        activeSlotKey: slot.id,
         subjectId: dto.subjectId ?? (profile.subjects.length === 1 ? profile.subjects[0].id : null),
         startAt: slot.startAt,
         endAt: slot.endAt,
@@ -146,7 +137,7 @@ export class BookingsService {
     return this.detail({ id: student.id, role: Role.STUDENT } as AuthUser, booking.id);
   }
 
-  /** M4 báo thanh toán thành công (chạy chung transaction với M4) */
+  // chạy chung transaction với M4
   @OnEvent(EVENTS.PAYMENT_SUCCEEDED, { suppressErrors: false })
   async onPaymentSucceeded(e: PaymentSucceededEvent): Promise<PaymentSucceededResult> {
     const b = await this.lock(e.manager, e.bookingId);
@@ -156,14 +147,8 @@ export class BookingsService {
     return { accepted: true };
   }
 
-  // Hủy / dạy xong / xác nhận
-
-  /**
-   * Admin khóa/xóa tài khoản (M1 phát sự kiện):
-   *  - buổi chưa thanh toán của người đó (học viên hoặc gia sư): hủy, nhả slot
-   *  - gia sư: buổi đã thanh toán mà chưa diễn ra -> hoàn 100% cho học viên, không để tự giải ngân cho người bị khóa
-   * Buổi đã dạy xong (chờ xác nhận/tranh chấp) giữ nguyên để học viên xác nhận hoặc khiếu nại như bình thường.
-   */
+  // Khóa/xóa tài khoản: hủy buổi chưa trả tiền, hoàn tiền các buổi sắp dạy nếu là gia sư.
+  // Buổi đã dạy xong thì giữ nguyên để học viên xác nhận hoặc khiếu nại.
   @OnEvent(EVENTS.USER_DEACTIVATED, { suppressErrors: false })
   async onUserDeactivated(e: UserDeactivatedEvent) {
     const now = this.clock.now();
@@ -284,7 +269,6 @@ export class BookingsService {
     return this.detail(tutor, id);
   }
 
-  /** Học viên xác nhận buổi học đã diễn ra -> giải ngân cho gia sư */
   async confirm(student: AuthUser, id: number) {
     const now = this.clock.now();
     const notices: Notice[] = [];
@@ -299,7 +283,7 @@ export class BookingsService {
     return this.detail(student, id);
   }
 
-  /** Hoàn tất buổi học + giải ngân (dùng chung cho học viên xác nhận, job tự động, admin xử lý tranh chấp) */
+  // dùng cho cả học viên xác nhận, job tự động và admin xử lý khiếu nại
   private async completeAndRelease(manager: EntityManager, b: Booking, by: 'STUDENT' | 'AUTO' | 'ADMIN'): Promise<Notice[]> {
     const r = await this.escrow.release(manager, b.id);
     await this.move(manager, b, S.COMPLETED, { completedAt: this.clock.now(), completedBy: by });
@@ -336,9 +320,6 @@ export class BookingsService {
     };
   }
 
-  // Tranh chấp (gọi từ M5)
-
-  /** Học viên mở khiếu nại: AWAITING_CONFIRMATION -> DISPUTED, đóng băng tiền */
   async markDisputed(manager: EntityManager, bookingId: number, studentId: number) {
     const b = await this.lock(manager, bookingId);
     if (b.studentId !== studentId) throw forbidden('Đây không phải buổi học của bạn');
@@ -351,7 +332,6 @@ export class BookingsService {
     return b;
   }
 
-  /** Admin xử lý: giải ngân (COMPLETED) hoặc hoàn tiền (REFUNDED) */
   async resolveDispute(manager: EntityManager, bookingId: number, decision: DisputeDecision): Promise<Notice[]> {
     const b = await this.lock(manager, bookingId);
     if (b.status !== S.DISPUTED) throw badRequest('NOT_DISPUTED', 'Buổi học không ở trạng thái tranh chấp');
@@ -361,8 +341,6 @@ export class BookingsService {
     await this.setSlot(manager, b.slotId, SlotStatus.CANCELLED);
     return [];
   }
-
-  // Job tự động
 
   async expireHolds() {
     const due = await this.bookings.find({ where: { status: S.PENDING_PAYMENT, holdExpiresAt: LessThanOrEqual(this.clock.now()) }, select: ['id'] });
@@ -417,8 +395,6 @@ export class BookingsService {
     return n;
   }
 
-  // Truy vấn
-
   private baseQuery() {
     return this.bookings
       .createQueryBuilder('b')
@@ -463,7 +439,6 @@ export class BookingsService {
     return Object.fromEntries(Object.values(S).map((s) => [s, Number(rows.find((r) => r.status === s)?.n || 0)]));
   }
 
-  /** Chi tiết buổi học + khoản thanh toán + các thao tác người xem được phép làm */
   async detail(viewer: AuthUser, id: number) {
     const b = await this.baseQuery().where('b.id = :id', { id }).getOne();
     if (!b) throw notFound('Không tìm thấy buổi học');
@@ -474,7 +449,7 @@ export class BookingsService {
     return { ...this.toDto(b, viewer, !!extras.review), payment: payment ? this.paymentDto(payment) : null, ...extras, serverNow: this.clock.now() };
   }
 
-  /** Thông tin phụ thuộc M2/M5 (đánh giá, tranh chấp, hội thoại) — đọc thẳng bảng để tránh phụ thuộc vòng */
+  // đọc thẳng bảng của M2, M5 để khỏi import vòng
   private async extras(bookingId: number) {
     const out: { review: any; dispute: any } = { review: null, dispute: null };
     if (this.ds.hasMetadata('Review')) {

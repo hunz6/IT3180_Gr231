@@ -2,7 +2,6 @@ import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui';
 
-/** Nút đổi Tiếng Việt / English. Lựa chọn được nhớ trong localStorage. */
 export function LanguageSwitcher({ className }) {
   const { t, i18n } = useTranslation();
   const next = i18n.resolvedLanguage === 'en' ? 'vi' : 'en';

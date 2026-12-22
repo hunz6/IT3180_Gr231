@@ -11,7 +11,6 @@ import { badRequest } from './app.exception';
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
 
-/** Cấu hình multer: lưu file vào uploads/<subdir>, chỉ nhận ảnh/PDF, tối đa 5MB */
 export function uploadOptions(subdir: string) {
   return {
     storage: diskStorage({
@@ -32,14 +31,11 @@ export function uploadOptions(subdir: string) {
   };
 }
 
-/** Đường dẫn công khai của file đã upload */
 export function publicUrl(subdir: string, filename: string) {
   return `/uploads/${subdir}/${filename}`;
 }
 
-//  Kiểm tra NỘI DUNG file sau khi upload (không tin mimetype trình duyệt gửi lên):
-//  đọc vài byte đầu ("magic bytes") để biết file thật là JPEG/PNG/GIF/WebP/PDF.
-//  File giả (vd. .exe đổi đuôi thành .jpg, HTML chứa script) bị xóa ngay và trả lỗi.
+// Đọc mấy byte đầu để biết đúng loại file, không tin mimetype trình duyệt gửi
 export type DetectedType = { mime: string; ext: string };
 
 export function detectFileType(head: Buffer): DetectedType | null {
@@ -63,19 +59,15 @@ async function readHead(path: string, bytes = 16): Promise<Buffer> {
   }
 }
 
-/** Ghi lại ảnh JPEG/PNG/WebP để bỏ metadata EXIF (vị trí GPS, máy chụp...). GIF giữ nguyên để không mất ảnh động. */
+// Ghi lại ảnh để bỏ EXIF (có vị trí GPS). Bỏ qua GIF vì sẽ mất ảnh động.
 async function stripImageMetadata(path: string, mime: string) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) return;
   const input = await readFile(path);
-  const out = await sharp(input).rotate().toBuffer(); // sharp mặc định không chép metadata sang file mới
+  const out = await sharp(input).rotate().toBuffer();
   await writeFile(path, out);
 }
 
-/**
- * Kiểm tra một file đã lưu: đúng là ảnh/PDF thật, nằm trong danh sách cho phép.
- * Đổi đuôi file cho khớp nội dung thật và cập nhật file.filename/path/mimetype.
- * File không hợp lệ bị xóa và ném lỗi 400 INVALID_FILE.
- */
+// Sai loại thì xóa file và báo lỗi, đúng thì sửa lại đuôi cho khớp
 export async function verifyUploadedFile(file: Express.Multer.File, opts: { allow?: string[]; stripMetadata?: boolean } = {}) {
   const allow = opts.allow ?? ALLOWED;
   const type = await readHead(file.path).then(detectFileType, () => null);
@@ -94,11 +86,7 @@ export async function verifyUploadedFile(file: Express.Multer.File, opts: { allo
   return file;
 }
 
-/**
- * Interceptor chạy SAU FileInterceptor/FilesInterceptor:
- *   @UseInterceptors(FileInterceptor('file', uploadOptions('x')), VerifyUploads)
- * Mọi file trong request phải qua verifyUploadedFile; một file sai thì xóa hết file của request đó.
- */
+// Đặt sau FileInterceptor/FilesInterceptor. Một file sai thì xóa hết file của request.
 @Injectable()
 export class VerifyUploads implements NestInterceptor {
   async intercept(ctx: ExecutionContext, next: CallHandler): Promise<Observable<unknown>> {

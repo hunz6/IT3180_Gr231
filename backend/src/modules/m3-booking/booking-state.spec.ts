@@ -18,10 +18,10 @@ describe('Bảng chuyển trạng thái buổi học', () => {
   });
 
   it.each([
-    [S.PENDING_PAYMENT, S.COMPLETED], // chưa trả tiền không thể hoàn tất
-    [S.CONFIRMED, S.COMPLETED], // phải qua bước chờ xác nhận
-    [S.CONFIRMED, S.DISPUTED], // chưa học xong chưa được khiếu nại
-    [S.AWAITING_CONFIRMATION, S.CANCELLED], // học xong rồi không hủy được
+    [S.PENDING_PAYMENT, S.COMPLETED],
+    [S.CONFIRMED, S.COMPLETED],
+    [S.CONFIRMED, S.DISPUTED],
+    [S.AWAITING_CONFIRMATION, S.CANCELLED],
     [S.COMPLETED, S.REFUNDED],
     [S.EXPIRED, S.CONFIRMED],
     [S.CANCELLED, S.CONFIRMED],

@@ -1,8 +1,4 @@
-/**
- * Nạp lại dữ liệu mẫu: XÓA SẠCH database rồi tạo lại bảng + dữ liệu.
- *   npm run seed          (dev, chạy bằng ts-node)
- *   npm run seed:prod     (sau khi build)
- */
+// Xóa sạch database rồi nạp lại dữ liệu mẫu
 import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 
@@ -14,7 +10,7 @@ async function main() {
   const { SeedService } = require('./seed.service');
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn', 'log'] });
   const ds = app.get(DataSource);
-  await ds.synchronize(true); // drop + tạo lại toàn bộ bảng
+  await ds.synchronize(true);
   const seed = app.get(SeedService);
   const r = await seed.run();
   console.log('Seed xong:', JSON.stringify(r.invariants));

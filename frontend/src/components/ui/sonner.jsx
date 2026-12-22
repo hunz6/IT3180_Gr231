@@ -3,7 +3,6 @@ import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon
 import { Toaster as Sonner } from 'sonner';
 import { useTheme } from '@/context/ThemeContext';
 const Toaster = ({ ...props }) => {
-  // Bản gốc dùng next-themes; TutorHub lấy giao diện từ ThemeContext
   const { theme } = useTheme();
   return (
     <Sonner

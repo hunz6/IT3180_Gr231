@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { Logo } from '../Logo';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 
-/** Khung trang đăng nhập/đăng ký: bên trái là trang vở ô ly với lời nhắn viết tay */
 export function AuthShell({ title, subtitle, children, note }) {
   const { t } = useTranslation();
   return (

@@ -2,11 +2,7 @@ import { Link } from 'react-router-dom';
 import { publicApi } from '../api/accountApi';
 import { useAsync } from '../utils/useAsync';
 
-/**
- * Ở chế độ demo (không có SMTP), chỉ đường tới hộp thư demo để lấy mã.
- * Mã đặt lại mật khẩu chỉ quản trị viên xem được, để người lạ không chiếm được tài khoản.
- * @param {{ purpose?: 'register' | 'reset' }} props
- */
+/** @param {{ purpose?: 'register' | 'reset' }} props */
 export function DevMailHint({ purpose = 'register' }) {
   const { data } = useAsync(() => publicApi.devInfo(), []);
   if (!data?.mailboxEnabled) return null;

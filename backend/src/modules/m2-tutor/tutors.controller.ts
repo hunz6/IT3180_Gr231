@@ -13,7 +13,6 @@ import { TutorsService } from './tutors.service';
 export class MetaController {
   constructor(private readonly tutors: TutorsService) {}
 
-  /** Môn học, cấp học, thành phố/khu vực cho bộ lọc */
   @Public()
   @Get()
   meta() {

@@ -4,7 +4,6 @@ import { useAsync } from '../utils/useAsync';
 import { date } from '../utils/format';
 import { Avatar, Button } from './ui';
 
-/** Phân bố điểm + danh sách đánh giá (kèm phản hồi của gia sư) */
 export function ReviewList({ tutorId, distribution, total }) {
   const [size, setSize] = useState(5);
   const { data } = useAsync(() => tutorApi.reviews(tutorId, { page: 1, size }), [tutorId, size]);

@@ -12,10 +12,7 @@ import { WalletService } from './wallet.service';
 
 export const MIN_WITHDRAWAL = 100_000;
 
-/**
- * Rút tiền: gia sư (tiền dạy) hoặc học viên (tiền được hoàn) yêu cầu -> trừ ví ngay (WITHDRAWAL_HOLD) -> admin duyệt (chuyển khoản mô phỏng)
- * hoặc từ chối (cộng lại ví, WITHDRAWAL_REVERSAL).
- */
+// Trừ ví ngay khi gửi yêu cầu, admin từ chối thì cộng lại. Chuyển khoản là mô phỏng.
 @Injectable()
 export class WithdrawalsService {
   constructor(

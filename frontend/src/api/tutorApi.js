@@ -1,4 +1,3 @@
-// M2 - Hồ sơ gia sư, Tìm kiếm & Đánh giá
 import { http } from './client';
 
 export const tutorApi = {
@@ -6,7 +5,6 @@ export const tutorApi = {
   search: (params) => http.get('/tutors', params),
   detail: (id) => http.get(`/tutors/${id}`),
   reviews: (id, params) => http.get(`/tutors/${id}/reviews`, params),
-  // Gia sư tự quản lý hồ sơ
   mine: () => http.get('/tutor-profile'),
   update: (body) => http.put('/tutor-profile', body),
   submit: () => http.post('/tutor-profile/submit'),

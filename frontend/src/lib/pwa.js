@@ -1,9 +1,7 @@
 // @ts-check
-// Đăng ký service worker + tiện ích thông báo đẩy (Web Push) phía trình duyệt
 import { registerSW } from 'virtual:pwa-register';
 import { http } from '../api/client';
 
-/** Gọi một lần lúc khởi động (main.jsx). Bản mới tự cập nhật ở lần tải trang sau. */
 export function setupPWA() {
   if ('serviceWorker' in navigator) registerSW({ immediate: true });
 }
@@ -11,7 +9,6 @@ export function setupPWA() {
 export const pushSupported = () =>
   typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
 
-/** Khóa VAPID dạng base64url -> Uint8Array cho pushManager.subscribe */
 /** @param {string} base64 @returns {Uint8Array} */
 export function urlBase64ToUint8Array(base64) {
   const pad = '='.repeat((4 - (base64.length % 4)) % 4);
@@ -21,10 +18,7 @@ export function urlBase64ToUint8Array(base64) {
 
 const registration = () => navigator.serviceWorker.ready;
 
-/**
- * Thiết bị này đã bật thông báo đẩy cho tài khoản đang đăng nhập chưa
- * @returns {Promise<{ supported: boolean, enabled: boolean, permission: NotificationPermission | 'unsupported' }>}
- */
+/** @returns {Promise<{ supported: boolean, enabled: boolean, permission: NotificationPermission | 'unsupported' }>} */
 export async function pushStatus() {
   if (!pushSupported()) return { supported: false, enabled: false, permission: 'unsupported' };
   const sub = await (await registration()).pushManager.getSubscription();
@@ -43,7 +37,7 @@ export async function enablePush() {
   const reg = await registration();
   const { publicKey } = await http.get('/push/public-key');
   let sub = await reg.pushManager.getSubscription();
-  // Khóa máy chủ đổi (vd. reset DB) thì đăng ký cũ không dùng được nữa
+  // khóa server đổi (vd. reset DB) thì phải đăng ký lại
   if (sub && sub.options?.applicationServerKey) {
     const old = btoa(String.fromCharCode(...new Uint8Array(/** @type {ArrayBuffer} */ (sub.options.applicationServerKey))))
       .replace(/\+/g, '-')

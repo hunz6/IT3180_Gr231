@@ -21,11 +21,8 @@ export interface SubscriptionInput {
   keys: { p256dh: string; auth: string };
 }
 
-/**
- * Thông báo đẩy (Web Push, chuẩn VAPID) tới trình duyệt kể cả khi đã đóng tab TutorHub.
- * Khóa VAPID lấy từ biến môi trường; nếu không có thì tự sinh một lần và lưu vào
- * system_configs (khóa ẩn) để các thiết bị đã đăng ký vẫn dùng được sau khi khởi động lại.
- */
+// Không có khóa VAPID trong .env thì tự sinh rồi lưu vào system_configs,
+// nếu không thì khởi động lại là các thiết bị phải đăng ký lại.
 @Injectable()
 export class PushService implements OnModuleInit {
   private readonly logger = new Logger(PushService.name);
@@ -59,7 +56,7 @@ export class PushService implements OnModuleInit {
   }
 
   async subscribe(userId: number, s: SubscriptionInput, userAgent?: string) {
-    // Cùng một thiết bị đăng nhập tài khoản khác thì chuyển đăng ký sang tài khoản mới
+    // cùng thiết bị nhưng đổi tài khoản
     const existing = await this.repo.findOneBy({ endpoint: s.endpoint });
     const row = existing ?? this.repo.create({ endpoint: s.endpoint });
     Object.assign(row, { userId, p256dh: s.keys.p256dh, auth: s.keys.auth, userAgent: userAgent?.slice(0, 255) ?? null });
@@ -78,7 +75,7 @@ export class PushService implements OnModuleInit {
     return { devices, thisDevice };
   }
 
-  /** Gửi tới mọi thiết bị của người dùng. Thiết bị đã hủy đăng ký (404/410) bị xóa khỏi DB. Không bao giờ ném lỗi. */
+  // thiết bị trả 404/410 là đã hủy đăng ký, xóa luôn
   async sendToUser(userId: number, p: PushPayload) {
     const subs = await this.repo.findBy({ userId });
     const payload = JSON.stringify({ title: p.title, body: p.body ?? '', link: p.link ?? '/app/notifications', tag: p.tag });

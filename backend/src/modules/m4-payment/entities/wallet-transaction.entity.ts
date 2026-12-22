@@ -3,7 +3,7 @@ import { WalletTxType } from '../../../common/enums';
 import { bigintTransformer } from '../../../common/money';
 import { Timestamped } from '../../../common/timestamped';
 
-/** Sổ cái: mỗi biến động số dư là một dòng, không sửa/xóa */
+// Sổ cái, chỉ thêm chứ không sửa/xóa
 @Entity('wallet_transactions')
 @Index(['walletId', 'id'])
 @Index(['type', 'createdAt'])
@@ -17,7 +17,7 @@ export class WalletTransaction extends Timestamped {
   @Column({ type: 'varchar', length: 30 })
   type: WalletTxType;
 
-  /** Dương = tiền vào ví, âm = tiền ra */
+  // dương là tiền vào, âm là tiền ra
   @Column({ type: 'bigint', transformer: bigintTransformer })
   amount: number;
 

@@ -10,7 +10,6 @@ import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
 import { RealtimeGateway } from './realtime.gateway';
 
-/** M5 (lõi) - Thông báo + kênh realtime + thông báo đẩy (Web Push), dùng chung cho mọi module nên để Global */
 @Global()
 @Module({
   imports: [TypeOrmModule.forFeature([Notification, User, Message, PushSubscription])],

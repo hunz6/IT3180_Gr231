@@ -1,12 +1,12 @@
-# Đặc tả yêu cầu phần mềm (SRS) — TutorHub
+# Đặc tả yêu cầu phần mềm (SRS) - TutorHub
 
-> Đồ án môn Nhập môn Công nghệ phần mềm — HUST. Phiên bản 1.0.
+Đồ án môn Nhập môn Công nghệ phần mềm (IT3180), Nhóm 25.
 
 ## 1. Giới thiệu
 
 ### 1.1 Mục đích
 
-TutorHub là nền tảng trung gian giúp học viên tìm gia sư theo môn học, khu vực, mức giá; xem hồ sơ năng lực và đánh giá của học viên trước; nhắn tin, đặt lịch và thanh toán ngay trên web. Học phí được **TutorHub giữ hộ** (escrow) và chỉ chuyển cho gia sư sau khi buổi học diễn ra và học viên xác nhận, đã trừ phí hoa hồng.
+TutorHub là nền tảng trung gian giúp học viên tìm gia sư theo môn học, khu vực, mức giá; xem hồ sơ năng lực và đánh giá của học viên trước; nhắn tin, đặt lịch và thanh toán ngay trên web. Học phí được TutorHub giữ hộ (escrow) và chỉ chuyển cho gia sư sau khi buổi học diễn ra và học viên xác nhận, đã trừ phí hoa hồng.
 
 Tài liệu này mô tả đầy đủ yêu cầu chức năng, phi chức năng và quy tắc nghiệp vụ, làm căn cứ cho thiết kế (`SDD.md`) và kiểm thử.
 
@@ -17,10 +17,11 @@ Trong phạm vi:
 - Tìm kiếm, hồ sơ gia sư, đánh giá.
 - Lịch trống, đặt lịch theo khung giờ, giữ chỗ khi thanh toán.
 - Thanh toán qua cổng (VNPay sandbox hoặc cổng giả lập), giữ tiền, giải ngân, hoàn tiền, ví, rút tiền.
-- Nhắn tin realtime, thông báo, khiếu nại và xử lý tranh chấp.
+- Nhắn tin realtime, thông báo (trong ứng dụng, email, thông báo đẩy), khiếu nại và xử lý tranh chấp.
+- Cài web như ứng dụng (PWA), giao diện sáng/tối, chuyển tiếng Việt/tiếng Anh ở các trang chính.
 - Thống kê, cấu hình, nhật ký thao tác của admin.
 
-Ngoài phạm vi: ứng dụng di động, lớp học video tích hợp, trả theo gói nhiều buổi, hoàn tiền thật về thẻ/tài khoản ngân hàng, chuyển khoản rút tiền thật.
+Ngoài phạm vi: ứng dụng di động riêng cho Android/iOS, lớp học video tích hợp, trả theo gói nhiều buổi, hoàn tiền thật về thẻ/tài khoản ngân hàng, chuyển khoản rút tiền thật.
 
 ### 1.3 Thuật ngữ
 
@@ -37,6 +38,8 @@ Ngoài phạm vi: ứng dụng di động, lớp học video tích hợp, trả 
 | Return URL | Trang trình duyệt quay về sau khi thanh toán xong |
 | OTP | Mã 6 số dùng một lần gửi qua email |
 | Sổ cái | Bảng ghi mọi biến động số dư ví, không sửa/xóa |
+| PWA | Trang web cài được lên màn hình chính và mở được khi mất mạng |
+| Web Push (thông báo đẩy) | Thông báo trình duyệt hiện cả khi đã đóng tab TutorHub |
 
 ## 2. Mô tả tổng quan
 
@@ -45,7 +48,7 @@ Ngoài phạm vi: ứng dụng di động, lớp học video tích hợp, trả 
 | Actor | Mô tả |
 |---|---|
 | Khách | Chưa đăng nhập: xem trang chủ, tìm và xem hồ sơ gia sư, đăng ký |
-| Học viên (STUDENT) | Tìm gia sư, nhắn tin, đặt lịch, thanh toán, xác nhận, đánh giá, khiếu nại |
+| Học viên (STUDENT) | Tìm gia sư, nhắn tin, đặt lịch, thanh toán, xác nhận, đánh giá, khiếu nại, rút tiền được hoàn |
 | Gia sư (TUTOR) | Lập hồ sơ, mở lịch trống, dạy, đánh dấu đã dạy, nhận tiền, rút tiền, phản hồi đánh giá/khiếu nại |
 | Quản trị viên (ADMIN) | Duyệt hồ sơ, quản lý người dùng, xử lý tranh chấp, duyệt rút tiền, cấu hình, xem thống kê và nhật ký |
 | Hệ thống (job định kỳ) | Hết hạn giữ chỗ, chuyển sang chờ xác nhận, tự giải ngân |
@@ -55,7 +58,7 @@ Ngoài phạm vi: ứng dụng di động, lớp học video tích hợp, trả 
 
 - Trả tiền theo từng buổi học. Đơn vị tiền: đồng Việt Nam, không có phần lẻ.
 - Múi giờ nghiệp vụ: Asia/Ho_Chi_Minh (UTC+7, không có giờ mùa hè).
-- Chạy trên trình duyệt hiện đại, giao diện tiếng Việt, dùng được trên điện thoại.
+- Chạy trên trình duyệt hiện đại, giao diện tiếng Việt (các trang chính có thêm tiếng Anh), dùng được trên điện thoại.
 - Công nghệ: NestJS + TypeORM + MySQL 8, React + Vite + Tailwind, Socket.IO (xem `DECISIONS.md`).
 
 ## 3. Use case
@@ -145,11 +148,11 @@ flowchart LR
 | UC30 | Thanh toán học phí | Học viên | Chuyển tới cổng thanh toán |
 | UC31 | Nhận kết quả thanh toán | Cổng thanh toán | IPN/Return URL, kiểm tra chữ ký, ghi nhận tiền vào ví giữ hộ |
 | UC32 | Xem ví và giao dịch | Học viên, Gia sư | Số dư, tiền đang giữ, lịch sử sổ cái |
-| UC33 | Yêu cầu rút tiền | Gia sư | Rút số dư về tài khoản ngân hàng |
+| UC33 | Yêu cầu rút tiền | Học viên, Gia sư | Rút số dư về tài khoản ngân hàng |
 | UC34 | Duyệt rút tiền | Admin | Xác nhận đã chuyển khoản hoặc từ chối |
 | UC35 | Đối soát dòng tiền | Admin | Xem ví hệ thống, danh sách thanh toán, kiểm tra sổ sách khớp |
 | UC40 | Nhắn tin | Học viên, Gia sư | Chat 1-1 realtime, trạng thái đã xem |
-| UC41 | Nhận thông báo | Mọi người dùng | Thông báo realtime + email cho các sự kiện quan trọng |
+| UC41 | Nhận thông báo | Mọi người dùng | Thông báo realtime + email cho các sự kiện quan trọng; bật thêm thông báo đẩy theo từng thiết bị |
 | UC42 | Mở khiếu nại | Học viên | Trong hạn sau giờ học, kèm bằng chứng; tiền bị đóng băng |
 | UC43 | Phản hồi khiếu nại | Gia sư | Trình bày phía mình |
 | UC44 | Xử lý tranh chấp | Admin | Xem tin nhắn, bằng chứng; quyết định giải ngân hoặc hoàn tiền |
@@ -169,7 +172,7 @@ Luồng chính:
 2. Hệ thống khóa slot (`HELD`), tạo buổi học `PENDING_PAYMENT`, tính học phí = học phí/giờ × số giờ (làm tròn 1.000đ), hạn giữ chỗ 15 phút.
 3. Học viên bấm thanh toán; hệ thống tạo giao dịch `PENDING` và chuyển tới cổng thanh toán.
 4. Cổng thanh toán báo thành công qua IPN (hoặc Return URL). Hệ thống kiểm tra chữ ký và số tiền.
-5. Trong **một transaction**: giao dịch → `SUCCESS`; ví giữ hộ cộng học phí (`HELD`); buổi học → `CONFIRMED`; slot → `BOOKED`.
+5. Trong một transaction: giao dịch → `SUCCESS`; ví giữ hộ cộng học phí (`HELD`); buổi học → `CONFIRMED`; slot → `BOOKED`.
 6. Hệ thống gửi thông báo cho học viên và gia sư.
 
 Luồng thay thế:
@@ -178,7 +181,7 @@ Luồng thay thế:
 - 4b. Số tiền không khớp → trả `04`.
 - 4c. Kết quả được gửi lại lần nữa → trả `02`, không cộng tiền lần hai.
 - 4d. Thanh toán thất bại/học viên hủy trên cổng → giao dịch `FAILED`, buổi học vẫn chờ thanh toán tới hết hạn giữ chỗ.
-- 5a. Tiền tới khi giữ chỗ đã hết hạn (buổi `EXPIRED`) → vẫn ghi nhận tiền rồi **hoàn ngay** cho học viên, báo cho học viên.
+- 5a. Tiền tới khi giữ chỗ đã hết hạn (buổi `EXPIRED`) → vẫn ghi nhận tiền rồi hoàn ngay cho học viên, báo cho học viên.
 
 #### UC24: Xác nhận hoàn tất và giải ngân
 
@@ -211,7 +214,7 @@ Luồng chính:
 2. Hệ thống chuyển buổi học sang `DISPUTED`, tiền sang `FROZEN`; job không tự giải ngân buổi này nữa.
 3. Gia sư và admin nhận thông báo; gia sư gửi phản hồi.
 4. Admin xem mô tả, bằng chứng, phản hồi, toàn bộ tin nhắn giữa hai bên và việc gia sư có đánh dấu đã dạy hay không.
-5. Admin chọn **hoàn tiền** hoặc **chuyển cho gia sư**, ghi chú căn cứ. Hệ thống thực hiện trong một transaction và báo cho hai bên.
+5. Admin chọn hoàn tiền hoặc chuyển cho gia sư, ghi chú căn cứ. Hệ thống thực hiện trong một transaction và báo cho hai bên.
 
 Luồng thay thế:
 - 1a. Quá hạn khiếu nại hoặc buổi đã xác nhận → từ chối với `DISPUTE_WINDOW_CLOSED` / `CANNOT_DISPUTE`.
@@ -237,18 +240,18 @@ Luồng thay thế: email đã dùng → `EMAIL_TAKEN`; sai mã → còn N lần
 
 ## 4. Yêu cầu chức năng
 
-### M1 — Tài khoản & Quản trị
+### M1. Tài khoản & Quản trị
 - **FR-01** Đăng ký với vai trò STUDENT hoặc TUTOR; không cho tự đăng ký ADMIN.
 - **FR-02** Xác thực email bằng OTP trước khi đăng nhập; OTP lưu dạng băm.
 - **FR-03** Đăng nhập trả JWT (hạn 1 ngày); mọi API cần đăng nhập đọc `Authorization: Bearer`.
 - **FR-04** Tài khoản bị khóa mất quyền ngay ở request tiếp theo.
-- **FR-05** Quên mật khẩu bằng OTP; đổi mật khẩu cần mật khẩu cũ.
+- **FR-05** Quên mật khẩu bằng OTP; đổi mật khẩu cần mật khẩu cũ. Đặt lại hoặc đổi mật khẩu thì các phiên đăng nhập khác bị đăng xuất.
 - **FR-06** Admin tìm, khóa/mở, xóa mềm người dùng (không thao tác lên admin khác hay chính mình).
 - **FR-07** Admin sửa cấu hình có giới hạn hợp lệ; thay đổi áp dụng ngay.
 - **FR-08** Mọi thao tác thay đổi dữ liệu của admin được ghi nhật ký (ai, lúc nào, đường dẫn, dữ liệu gửi lên đã ẩn trường nhạy cảm).
 - **FR-09** Dashboard admin: việc cần xử lý, số người dùng, buổi học theo trạng thái, tiền đã thu, ví hệ thống, biểu đồ 6 tháng.
 
-### M2 — Hồ sơ gia sư, Tìm kiếm & Đánh giá
+### M2. Hồ sơ gia sư, Tìm kiếm & Đánh giá
 - **FR-10** Gia sư lập hồ sơ: tiêu đề, giới thiệu, học vấn, kinh nghiệm, học phí/giờ (50.000–2.000.000đ), hình thức, thành phố, khu vực, cấp học, tối đa 6 môn.
 - **FR-11** Tải chứng chỉ (ảnh/PDF ≤ 5MB, tối đa 10); cần ≥ 1 chứng chỉ để gửi duyệt.
 - **FR-12** Hồ sơ chỉ hiện trong tìm kiếm khi `APPROVED`; bị từ chối thì sửa và gửi lại.
@@ -257,7 +260,7 @@ Luồng thay thế: email đã dùng → `EMAIL_TAKEN`; sai mã → còn N lần
 - **FR-15** Chỉ học viên của buổi `COMPLETED` được đánh giá, một lần mỗi buổi; điểm trung bình cập nhật ngay.
 - **FR-16** Gia sư phản hồi mỗi đánh giá một lần.
 
-### M3 — Lịch trống & Đặt lịch
+### M3. Lịch trống & Đặt lịch
 - **FR-20** Gia sư mở lịch lặp hằng tuần hoặc khung lẻ; mỗi buổi 30 phút–4 giờ, trong 06:00–23:00; không trùng lịch đã có.
 - **FR-21** Hệ thống sinh slot cho 4 tuần tới và bổ sung định kỳ.
 - **FR-22** Đặt lịch giữ slot 15 phút; hai người không thể giữ cùng một slot.
@@ -266,8 +269,10 @@ Luồng thay thế: email đã dùng → `EMAIL_TAKEN`; sai mã → còn N lần
 - **FR-25** Học viên xác nhận hoàn tất sau giờ kết thúc.
 - **FR-26** Job tự động mỗi 30 giây: hết hạn giữ chỗ, chờ xác nhận, tự giải ngân sau 48h (trừ buổi đang tranh chấp).
 - **FR-27** Trang buổi học cho mỗi người xem đúng các thao tác họ được phép làm, hiện đếm ngược giữ chỗ và mốc tự giải ngân.
+- **FR-28** Một học viên giữ tối đa 3 buổi chưa thanh toán cùng lúc (admin cấu hình được) và không đặt hai buổi trùng giờ.
+- **FR-29** Khi gia sư bị khóa hoặc xóa, buổi đã thanh toán mà chưa bắt đầu tự hủy và hoàn 100%; buổi chưa thanh toán của tài khoản bị khóa tự hủy.
 
-### M4 — Thanh toán, Escrow & Ví
+### M4. Thanh toán, Escrow & Ví
 - **FR-30** Tạo giao dịch thanh toán cho buổi đang chờ và còn hạn giữ chỗ.
 - **FR-31** Hỗ trợ VNPay sandbox: URL thanh toán ký HMAC-SHA512, Return URL, IPN kiểm tra chữ ký, trả mã theo chuẩn VNPay.
 - **FR-32** Cổng giả lập cho demo; đi qua cùng luồng xử lý kết quả với IPN.
@@ -275,14 +280,20 @@ Luồng thay thế: email đã dùng → `EMAIL_TAKEN`; sai mã → còn N lần
 - **FR-34** Mọi biến động tiền ghi sổ cái; giữ/giải ngân/hoàn/đóng băng cùng transaction với trạng thái buổi học.
 - **FR-35** Hoa hồng tính theo cấu hình tại thời điểm giải ngân.
 - **FR-36** Ví gia sư: số dư, tiền đang giữ, tổng đã nhận, lịch sử; ví học viên: đã trả, đang giữ, đã hoàn.
-- **FR-37** Rút tiền ≥ 100.000đ, không vượt số dư; admin duyệt hoặc từ chối (cộng lại ví).
+- **FR-37** Gia sư và học viên rút tiền ≥ 100.000đ, không vượt số dư; admin duyệt hoặc từ chối (cộng lại ví).
 - **FR-38** Admin xem ví hệ thống, danh sách giao dịch và kết quả kiểm tra sổ sách.
 
-### M5 — Nhắn tin, Thông báo & Tranh chấp
+### M5. Nhắn tin, Thông báo & Tranh chấp
 - **FR-40** Chat 1-1 học viên–gia sư, đẩy realtime, lưu lịch sử, trạng thái đã xem, số tin chưa đọc.
 - **FR-41** Gia sư chỉ nhắn được học viên đã đặt lịch hoặc đã nhắn trước.
 - **FR-42** Thông báo trong ứng dụng (realtime) và email cho: duyệt hồ sơ, buổi học mới, nhắc xác nhận, giải ngân, hủy, khiếu nại, rút tiền.
 - **FR-43** Khiếu nại theo UC42; admin xử lý theo UC44.
+- **FR-44** Thông báo đẩy (Web Push) cho mọi thông báo trong ứng dụng; bật/tắt theo từng thiết bị, bấm vào thì mở đúng trang liên quan.
+
+### Giao diện chung
+- **FR-50** Cài web lên màn hình chính như ứng dụng; phần khung giao diện mở được khi mất mạng.
+- **FR-51** Chuyển tiếng Việt/tiếng Anh cho khung trang, trang chủ, đăng nhập, đăng ký, quên mật khẩu và lỗi form; các trang còn lại dùng tiếng Việt.
+- **FR-52** Giao diện sáng, tối hoặc theo hệ thống; lựa chọn được nhớ trên trình duyệt.
 
 ## 5. Quy tắc nghiệp vụ
 
@@ -297,18 +308,20 @@ Luồng thay thế: email đã dùng → `EMAIL_TAKEN`; sai mã → còn N lần
 | BR-07 | Tiền đang tranh chấp không tự giải ngân |
 | BR-08 | Gia sư chưa được duyệt hoặc bị khóa không nhận đặt lịch mới |
 | BR-09 | Học viên không tự đặt lịch của chính mình |
+| BR-10 | Số buổi chưa thanh toán một học viên giữ cùng lúc không vượt `booking.maxPendingHolds` (mặc định 3) |
+| BR-11 | Các buổi còn hiệu lực của một học viên không trùng giờ nhau |
 
 ## 6. Yêu cầu phi chức năng
 
 | Nhóm | Yêu cầu |
 |---|---|
-| Bảo mật | Mật khẩu và OTP băm bcrypt; JWT ký HMAC; phân quyền 2 tầng (guard toàn cục + `@Roles`); body có trường lạ bị từ chối; upload chỉ nhận ảnh/PDF ≤ 5MB; bí mật đặt trong `.env`, không commit |
+| Bảo mật | Mật khẩu và OTP băm bcrypt; JWT ký HMAC; phân quyền 2 tầng (guard toàn cục + `@Roles`); body có trường lạ bị từ chối; upload chỉ nhận ảnh/PDF ≤ 5MB và kiểm tra nội dung file thật; giới hạn số lần đăng nhập/OTP mỗi phút; bí mật đặt trong `.env`, không commit |
 | Toàn vẹn dữ liệu | Thao tác tiền trong transaction, khóa dòng; idempotent với kết quả thanh toán; ràng buộc UNIQUE ở DB làm chốt chặn cuối |
 | Hiệu năng | Tìm kiếm có chỉ mục (trạng thái, thành phố, học phí); phân trang mọi danh sách; truy vấn trang chủ < 300ms với dữ liệu mẫu |
 | Khả dụng | Giao diện tiếng Việt, dùng được trên màn hình 390px, có trạng thái trống, thông báo lỗi nói rõ cách xử lý |
 | Truy vết | Nhật ký thao tác admin; sổ cái không sửa/xóa; thông báo lưu DB |
 | Bảo trì | Mã tách theo 5 module (xem `MODULES.md`); API mô tả bằng Swagger tại `/api/docs` |
-| Kiểm thử | Unit test cho logic thuần và service tiền; integration test trên MySQL thật cho luồng chính và các nhánh |
+| Kiểm thử | Unit test cho logic thuần và service tiền; integration test trên MySQL thật cho luồng chính và các nhánh; Vitest cho component; Playwright cho kịch bản trên trình duyệt |
 | Triển khai | Chạy bằng `docker compose up`; chạy tay bằng Node 22 + MySQL 8 |
 
 ## 7. Tiêu chí nghiệm thu và truy vết kiểm thử
@@ -322,5 +335,8 @@ Luồng thay thế: email đã dùng → `EMAIL_TAKEN`; sai mã → còn N lần
 | Chính sách hủy 3 trường hợp | › Hủy buổi học theo chính sách; `cancellation-policy.spec.ts` |
 | Tự giải ngân sau 48h; tranh chấp đóng băng và admin xử lý | › Tự giải ngân và tranh chấp |
 | Chuyển trạng thái đúng bảng BR-01 | `booking-state.spec.ts` |
+| Giới hạn giữ chỗ, trùng giờ, khóa gia sư, học viên rút tiền hoàn (FR-28, FR-29, FR-37) | `test/booking-rules.e2e-spec.ts` |
+| Thông báo đẩy (FR-44), PWA (FR-50) | `push.service.spec.ts`; `frontend/e2e/pwa.spec.js` |
+| Giao diện sáng/tối (FR-52) | `frontend/src/context/ThemeContext.test.jsx` |
 | Hoa hồng bảo toàn tiền | `commission.spec.ts`, `escrow.service.spec.ts` |
-| Bất biến BR-02, BR-03 | Kiểm tra tự động sau **mỗi** integration test |
+| Bất biến BR-02, BR-03 | Kiểm tra tự động sau mỗi integration test |

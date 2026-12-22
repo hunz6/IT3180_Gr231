@@ -1,4 +1,3 @@
-// M4 - Thanh toán, Escrow & Ví
 import { http } from './client';
 
 export const paymentApi = {
@@ -24,7 +23,7 @@ export const adminFinanceApi = {
   rejectWithdrawal: (id, note) => http.post(`/admin/withdrawals/${id}/reject`, { note }),
 };
 
-/** Bắt đầu thanh toán: đi tới cổng thanh toán (cổng giả lập là trang nội bộ) */
+// cổng giả lập là trang trong app nên dùng navigate
 export async function goToPayment(bookingId, navigate) {
   const r = await paymentApi.start(bookingId);
   if (r.paymentUrl.startsWith('/')) navigate(r.paymentUrl);

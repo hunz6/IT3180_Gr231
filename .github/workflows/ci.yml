@@ -1,7 +1,3 @@
-# Kiểm tra tự động mỗi lần push / mở pull request:
-#   backend  : kiểm tra kiểu TypeScript, unit test, integration test với MySQL thật
-#   frontend : ESLint, Prettier, kiểm tra kiểu JS (checkJs), Vitest, build
-#   e2e      : chạy cả hệ thống (MySQL + backend + frontend) rồi chạy Playwright theo kịch bản demo
 name: CI
 
 on:
@@ -101,7 +97,6 @@ jobs:
       MAIL_TRANSPORT: console
       PAYMENT_PROVIDER: mock
       JWT_SECRET: ci-only-secret-0123456789-abcdefghijklmnop
-      # Playwright đăng nhập cùng một tài khoản nhiều lần trong một phút
       RATE_LIMIT_AUTH_PER_MINUTE: '100'
     steps:
       - uses: actions/checkout@v4

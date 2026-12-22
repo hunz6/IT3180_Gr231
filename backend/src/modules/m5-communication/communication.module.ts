@@ -12,11 +12,6 @@ import { Conversation } from './entities/conversation.entity';
 import { Dispute } from './entities/dispute.entity';
 import { Message } from './entities/message.entity';
 
-/**
- * M5 - Nhắn tin, Thông báo & Tranh chấp (TV5).
- * Phần thông báo + realtime nằm ở NotificationModule (global) vì mọi module dùng chung.
- * Tranh chấp gọi M3 (BookingsService) để đổi trạng thái + đóng băng/giải ngân/hoàn tiền.
- */
 @Module({
   imports: [TypeOrmModule.forFeature([Conversation, Message, User, Booking, Dispute, Payment]), BookingModule],
   controllers: [ChatController, DisputesController],

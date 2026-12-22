@@ -19,14 +19,14 @@ import { buildPaymentUrl, verifyReturn, vnpDate } from './vnpay.util';
 export interface GatewayResult {
   txnRef: string;
   success: boolean;
-  amount: number; // đồng
+  amount: number;
   providerTxnNo?: string;
   bankCode?: string;
   raw?: string;
   failureReason?: string;
 }
 
-/** Mã phản hồi IPN theo quy ước VNPay */
+// mã trả về theo tài liệu VNPay
 export type IpnCode = '00' | '01' | '02' | '04' | '97' | '99';
 
 @Injectable()
@@ -50,7 +50,6 @@ export class PaymentsService {
     return { default: def, available };
   }
 
-  /** Tạo lần thanh toán cho buổi học đang chờ thanh toán, trả về URL cổng thanh toán */
   async createForBooking(studentId: number, bookingId: number, requested: PaymentProvider | undefined, ip: string) {
     const booking = await this.ds.getRepository(Booking).findOne({ where: { id: bookingId }, relations: { tutorProfile: { user: true } } });
     if (!booking) throw notFound('Không tìm thấy buổi học');
@@ -82,10 +81,10 @@ export class PaymentsService {
           vnp_TxnRef: txnRef,
           vnp_OrderInfo: `Thanh toan buoi hoc ${booking.code}`,
           vnp_OrderType: 'other',
-          vnp_Amount: String(booking.price * 100), // VNPay nhận số tiền x100
+          vnp_Amount: String(booking.price * 100), // VNPay tính theo đơn vị 1/100 đồng
           vnp_ReturnUrl: c.returnUrl,
           vnp_IpAddr: ip || '127.0.0.1',
-          // Ngày tạo/hết hạn theo giờ thật (VNPay so với đồng hồ của họ)
+          // giờ thật, không dùng đồng hồ demo
           vnp_CreateDate: vnpDate(new Date()),
           vnp_ExpireDate: vnpDate(new Date(Date.now() + 15 * 60_000)),
         },
@@ -97,16 +96,13 @@ export class PaymentsService {
     return { paymentId: payment.id, txnRef, provider, amount: payment.amount, paymentUrl, holdExpiresAt: booking.holdExpiresAt };
   }
 
-  /**
-   * Xử lý kết quả từ cổng thanh toán (IPN, Return URL, hoặc cổng giả lập).
-   * Idempotent: gọi lặp nhiều lần với cùng txnRef chỉ ghi nhận tiền một lần.
-   */
+  // Dùng chung cho IPN, Return URL và cổng giả lập. Gọi lặp lại cũng chỉ ghi tiền một lần.
   async handleGatewayResult(r: GatewayResult): Promise<{ code: IpnCode; message: string; bookingId?: number; status?: string }> {
     let notifyAfter: (() => Promise<void>) | null = null;
     const result = await this.ds.transaction(async (manager) => {
       const p = await manager.findOne(Payment, { where: { txnRef: r.txnRef }, lock: { mode: 'pessimistic_write' } });
       if (!p) return { code: '01' as IpnCode, message: 'Order not found' };
-      // EXPIRED vẫn nhận kết quả: tiền đã bị trừ ở cổng thì phải ghi nhận rồi tự hoàn, không được bỏ qua
+      // EXPIRED vẫn xử lý vì tiền có thể đã bị trừ, lúc đó phải hoàn lại
       if (p.status !== PaymentStatus.PENDING && p.status !== PaymentStatus.EXPIRED) {
         return { code: '02' as IpnCode, message: 'Order already confirmed', bookingId: p.bookingId, status: p.status };
       }
@@ -127,9 +123,8 @@ export class PaymentsService {
       p.status = PaymentStatus.SUCCESS;
       p.paidAt = this.clock.now();
       await manager.save(p);
-      await this.escrow.hold(manager, p); // tiền vào ví giữ hộ
+      await this.escrow.hold(manager, p);
 
-      // Báo M3 xác nhận buổi học (cùng transaction)
       const results: PaymentSucceededResult[] = await this.events.emitAsync(EVENTS.PAYMENT_SUCCEEDED, {
         bookingId: p.bookingId,
         paymentId: p.id,
@@ -138,7 +133,7 @@ export class PaymentsService {
       const accepted = results.length > 0 && results.every((x) => x?.accepted);
 
       if (!accepted) {
-        // Trả tiền khi buổi học đã hết hạn giữ chỗ/đã hủy -> hoàn ngay cho học viên
+        // trả tiền trễ, buổi học đã hết hạn giữ chỗ
         await this.escrow.refundPayment(manager, p);
         notifyAfter = () =>
           this.notifications.notify(
@@ -181,7 +176,7 @@ export class PaymentsService {
     return result;
   }
 
-  // ---------------------------------------------------------------- Cổng giả lập (MOCK)
+  // Cổng giả lập
 
   async mockInfo(studentId: number, txnRef: string) {
     const p = await this.payments.findOneBy({ txnRef });
@@ -219,9 +214,8 @@ export class PaymentsService {
     return { bookingId: p.bookingId, status: r.status ?? (success ? 'SUCCESS' : 'FAILED') };
   }
 
-  // ---------------------------------------------------------------- VNPay
+  // VNPay
 
-  /** Chuyển query VNPay về GatewayResult (sau khi đã kiểm tra chữ ký) */
   private fromVnpQuery(q: Record<string, any>): GatewayResult {
     const success = q.vnp_ResponseCode === '00' && q.vnp_TransactionStatus === '00';
     return {
@@ -246,7 +240,7 @@ export class PaymentsService {
     }
   }
 
-  /** Return URL: trình duyệt người dùng quay về. Trả về URL frontend để redirect. */
+  // trả về URL trang kết quả của frontend
   async vnpayReturn(q: Record<string, any>): Promise<string> {
     const fe = cfg().frontendUrl;
     if (!verifyReturn(q, cfg().payment.vnpay.hashSecret)) return `${fe}/payment/result?status=invalid`;
@@ -256,8 +250,6 @@ export class PaymentsService {
     if (cfg().payment.vnpay.processOnReturn) await this.handleGatewayResult(r);
     return `${fe}/payment/result?bookingId=${p.bookingId}&status=${r.success ? 'success' : 'failed'}`;
   }
-
-  // ---------------------------------------------------------------- Tra cứu
 
   async listMine(studentId: number, q: { page?: number; size?: number }) {
     const { page, size, skip, take } = skipTake(q);

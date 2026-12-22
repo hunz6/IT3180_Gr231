@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
-/**
- * Số liệu tổng quan cho admin. Đọc thẳng các bảng của M2-M5 bằng SQL
- * (chỉ đọc) để M1 không phụ thuộc vòng vào các module khác.
- */
+// Đọc thẳng bảng của các module khác bằng SQL để khỏi import vòng
 @Injectable()
 export class DashboardService {
   constructor(@InjectDataSource() private readonly ds: DataSource) {}
@@ -24,7 +21,6 @@ export class DashboardService {
     const openDisputes = await this.one(`SELECT COUNT(*) n FROM disputes WHERE status = 'OPEN'`);
     const pendingWithdrawals = await this.one(`SELECT COUNT(*) n, COALESCE(SUM(amount),0) s FROM withdrawals WHERE status = 'PENDING'`);
 
-    // 6 tháng gần nhất theo giờ Việt Nam
     const months: string[] = [];
     const now = new Date(Date.now() + 7 * 3600_000);
     for (let i = 5; i >= 0; i--) {

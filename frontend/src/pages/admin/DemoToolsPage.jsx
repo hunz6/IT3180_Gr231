@@ -7,10 +7,6 @@ import { useToast } from '../../context/ToastContext';
 import { dateTime } from '../../utils/format';
 import { useAsync } from '../../utils/useAsync';
 
-/**
- * Tua thời gian để trình diễn các mốc tự động khi bảo vệ đồ án:
- * hết 15 phút giữ chỗ, hết giờ học, 48 giờ tự giải ngân.
- */
 export function DemoToolsPage() {
   const toast = useToast();
   const clock = useAsync(() => demoApi.clock(), []);

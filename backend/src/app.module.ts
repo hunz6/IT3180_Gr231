@@ -25,14 +25,13 @@ import { CommunicationModule } from './modules/m5-communication/communication.mo
       useFactory: () => ({
         type: 'mysql',
         ...cfg().db,
-        timezone: 'Z', // lưu DATETIME theo UTC
+        timezone: 'Z', // lưu theo UTC
         charset: 'utf8mb4_unicode_ci',
         autoLoadEntities: true,
         supportBigNumbers: true,
         bigNumberStrings: true,
       }),
     }),
-    // Giới hạn số lần gọi API (xem common/guards/app-throttler.guard.ts). Số liệu đọc từ .env lúc khởi động.
     ThrottlerModule.forRootAsync({
       useFactory: () => {
         const r = cfg().rateLimit;

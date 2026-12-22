@@ -6,11 +6,6 @@ import { useToast } from './ToastContext';
 
 const Ctx = createContext({ counts: { notifications: 0, messages: 0 }, socket: null, refreshCounts: () => {} });
 
-/**
- * Kết nối realtime (Socket.IO) khi đã đăng nhập:
- *  - "notification:new"  -> tăng số thông báo chưa đọc + hiện toast
- *  - "message:new"       -> các trang chat tự lắng nghe qua useRealtime().socket
- */
 export function RealtimeProvider({ children }) {
   const { user } = useAuth();
   const toast = useToast();
@@ -24,7 +19,7 @@ export function RealtimeProvider({ children }) {
       const c = await http.get('/notifications/counts');
       setCounts({ notifications: c.notifications || 0, messages: c.messages || 0 });
     } catch {
-      /* chưa đăng nhập hoặc backend chưa sẵn sàng */
+      /* chưa đăng nhập */
     }
   }, []);
 

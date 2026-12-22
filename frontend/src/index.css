@@ -6,33 +6,25 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Tiền tố dark: theo class .dark trên <html> (ThemeContext bật/tắt) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ============================================================
-   Bảng màu & chữ của TutorHub
-   - Nền giấy trắng xanh, chữ mực xanh đen
-   - Mực tím (màu chủ đạo) — gợi mực tím học trò
-   - Bút đỏ — chỉ dùng cho "điểm" đánh giá và cảnh báo tiền
-   - Ô ly — họa tiết vở học sinh, chỉ dùng ở hero và trạng thái trống
-   ============================================================ */
 @theme {
   --color-paper: #fcfdff;
   --color-grid: #dce7f3;
   --color-ink: #1b2333;
   --color-ink-soft: #3a4459;
-  --color-muted: #626d80; /* đủ tương phản 4.5:1 trên nền xám nhạt */
+  --color-muted: #626d80;
   --color-line: #e3e8ef;
   --color-wash: #f4f7fb;
-  --color-surface: #ffffff; /* nền thẻ, ô nhập, thanh điều hướng */
-  --color-on-accent: #ffffff; /* chữ trên nền tím / đỏ / xanh */
+  --color-surface: #ffffff;
+  --color-on-accent: #ffffff;
 
   --color-violet: #4a3aa6;
   --color-violet-dark: #3a2d88;
   --color-violet-tint: #eeebfa;
 
   --color-redpen: #d2402b;
-  --color-redpen-dark: #b3321f; /* chữ đỏ trên nền đỏ nhạt (đủ tương phản 4.5:1) */
+  --color-redpen-dark: #b3321f;
   --color-redpen-tint: #fcebe8;
 
   --color-ok: #1f7a4d;
@@ -49,13 +41,7 @@
   --radius-md: 10px;
 }
 
-/* ============================================================
-   Token của shadcn/ui, ánh xạ sang bảng màu TutorHub ở trên.
-   Nhờ vậy component shadcn (src/components/ui/*.jsx) tự mang
-   màu mực tím / giấy ô ly thay vì màu xám mặc định của shadcn.
-   Lưu ý: "muted" của TutorHub là màu CHỮ xám, nên trong các file
-   shadcn mình đã đổi bg-muted -> bg-wash.
-   ============================================================ */
+/* biến của shadcn/ui, lấy theo bảng màu ở trên */
 :root {
   --radius: 0.625rem;
   --background: var(--color-paper);
@@ -76,12 +62,7 @@
   --ring: var(--color-violet);
 }
 
-/* ============================================================
-   Chế độ tối: "giấy đêm" — nền xanh đen, mực tím sáng, bút đỏ dịu.
-   Chỉ đổi giá trị biến; mọi class (bg-surface, text-violet, ...) giữ nguyên.
-   Màu nhấn được làm sáng lên nên chữ trên nền nhấn chuyển sang màu tối
-   (--color-on-accent) để vẫn đủ tương phản 4.5:1.
-   ============================================================ */
+/* chế độ tối */
 .dark {
   color-scheme: dark;
   --color-paper: #0e131d;
@@ -160,7 +141,7 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-/* Vở ô ly: ô lớn 32px, mỗi ô chia 4 dòng kẻ mờ, lề đỏ bên trái */
+/* nền giấy ô ly */
 .oly-paper {
   --oly-margin: rgba(210, 64, 43, 0.45);
   --oly-major: rgba(118, 154, 206, 0.32);
@@ -195,7 +176,6 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hiệu ứng duy nhất: dấu điểm đỏ "đóng" vào khi trang tải */
 @keyframes stamp-in {
   0% {
     transform: rotate(-14deg) scale(1.6);
@@ -213,7 +193,6 @@ h3 {
   animation: stamp-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
-/* Thanh cuộn mảnh cho khung chat */
 .dark .oly-paper {
   --oly-margin: rgba(242, 131, 111, 0.35);
   --oly-major: rgba(120, 150, 200, 0.16);

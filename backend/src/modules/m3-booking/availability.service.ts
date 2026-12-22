@@ -59,13 +59,11 @@ export class AvailabilityService {
     const occ = generateOccurrences(ruleLike, now, ruleLike.type === AvailabilityRuleType.ONE_OFF ? 9 : weeks);
     if (!occ.length) throw badRequest('NO_OCCURRENCE', 'Khung giờ đã qua, hãy chọn thời gian trong tương lai');
 
-    // Không cho trùng với lịch lặp khác cùng thứ
     if (ruleLike.type === AvailabilityRuleType.WEEKLY) {
       const sameDay = await this.rules.find({ where: { tutorProfileId: p.id, active: true, type: AvailabilityRuleType.WEEKLY, dayOfWeek: ruleLike.dayOfWeek! } });
       const clash = sameDay.find((r) => ruleLike.startTime < r.endTime && r.startTime < ruleLike.endTime);
       if (clash) throw badRequest('SLOT_OVERLAP', `Trùng với lịch ${clash.startTime}–${clash.endTime} cùng thứ`);
     }
-    // Không cho trùng với slot đã có
     const existing = await this.slots.find({
       where: { tutorProfileId: p.id, status: Not(SlotStatus.CANCELLED), startAt: Between(new Date(occ[0].startAt.getTime() - 86400_000), occ[occ.length - 1].endAt) },
     });
@@ -85,12 +83,12 @@ export class AvailabilityService {
     if (!rule) throw notFound('Không tìm thấy lịch');
     rule.active = false;
     await this.rules.save(rule);
-    // Hủy các slot trống trong tương lai; slot đã có người đặt vẫn giữ nguyên
+    // chỉ hủy slot trống, slot đã có người đặt giữ nguyên
     const res = await this.slots.update({ ruleId: id, status: SlotStatus.AVAILABLE, startAt: MoreThan(this.clock.now()) }, { status: SlotStatus.CANCELLED, updatedAt: new Date() });
     return { id, cancelledSlots: res.affected ?? 0 };
   }
 
-  /** Sinh slot cho N tuần tới (bỏ qua slot đã tồn tại nhờ UNIQUE(tutorProfileId, startAt)) */
+  // slot đã có thì bỏ qua nhờ UNIQUE(tutorProfileId, startAt)
   async generateForRule(rule: AvailabilityRule) {
     const occ = generateOccurrences(rule, this.clock.now(), this.configs.generateWeeks());
     if (!occ.length) return 0;
@@ -106,7 +104,6 @@ export class AvailabilityService {
     return res.raw?.affectedRows ?? 0;
   }
 
-  /** Chạy định kỳ: bảo đảm mọi lịch lặp đều có slot cho N tuần tới */
   async regenerateAll() {
     const rules = await this.rules.find({ where: { active: true, type: AvailabilityRuleType.WEEKLY } });
     let created = 0;
@@ -114,7 +111,6 @@ export class AvailabilityService {
     return created;
   }
 
-  /** Lịch của gia sư (mọi trạng thái) kèm thông tin buổi học nếu đã có người đặt */
   async tutorSlots(tutorUserId: number, from?: string, to?: string) {
     const p = await this.profileOf(tutorUserId);
     const start = from ? new Date(from) : new Date(this.clock.now().getTime() - 86400_000);
@@ -140,7 +136,6 @@ export class AvailabilityService {
     });
   }
 
-  /** Slot còn trống của gia sư cho học viên chọn */
   async publicSlots(profileId: number, from?: string, to?: string) {
     const p = await this.profiles.findOneBy({ id: profileId });
     if (!p || p.status !== TutorProfileStatus.APPROVED) throw notFound('Không tìm thấy gia sư');

@@ -8,7 +8,6 @@ export const ACCOUNTS = {
   admin: 'admin@tutorhub.vn',
 };
 
-/** Đăng nhập qua giao diện */
 export async function login(page, email) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
@@ -17,7 +16,6 @@ export async function login(page, email) {
   await expect(page).toHaveURL(/\/app/);
 }
 
-/** Lấy token qua API (dùng cho bước tua thời gian, không cần thao tác giao diện) */
 export async function apiToken(request, email) {
   const res = await request.post(`${API}/auth/login`, { data: { email, password: PASSWORD } });
   expect(res.ok()).toBeTruthy();
@@ -32,5 +30,5 @@ export async function api(request, token, method, path, data) {
   return body.data ?? body;
 }
 
-/** Đọc số tiền dạng "1.234.000đ" thành số */
+// "1.234.000đ" thành 1234000
 export const parseMoney = (s) => Number(String(s).replace(/[^\d-]/g, ''));

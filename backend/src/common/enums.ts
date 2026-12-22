@@ -1,17 +1,13 @@
-//  Tất cả enum dùng chung của hệ thống (lưu dạng chuỗi trong DB)
-
-/** Vai trò người dùng */
 export enum Role {
   STUDENT = 'STUDENT',
   TUTOR = 'TUTOR',
   ADMIN = 'ADMIN',
 }
 
-/** Trạng thái tài khoản */
 export enum UserStatus {
-  PENDING_VERIFICATION = 'PENDING_VERIFICATION', // chưa xác thực email OTP
+  PENDING_VERIFICATION = 'PENDING_VERIFICATION',
   ACTIVE = 'ACTIVE',
-  LOCKED = 'LOCKED', // admin khóa
+  LOCKED = 'LOCKED',
 }
 
 export enum OtpPurpose {
@@ -19,7 +15,6 @@ export enum OtpPurpose {
   RESET_PASSWORD = 'RESET_PASSWORD',
 }
 
-/** Trạng thái hồ sơ gia sư (admin duyệt) */
 export enum TutorProfileStatus {
   DRAFT = 'DRAFT',
   PENDING = 'PENDING',
@@ -34,18 +29,17 @@ export enum TeachingMode {
 }
 
 export enum AvailabilityRuleType {
-  WEEKLY = 'WEEKLY', // lặp theo tuần
-  ONE_OFF = 'ONE_OFF', // khung lẻ một ngày
+  WEEKLY = 'WEEKLY',
+  ONE_OFF = 'ONE_OFF',
 }
 
 export enum SlotStatus {
   AVAILABLE = 'AVAILABLE',
-  HELD = 'HELD', // đang giữ cho một booking chờ thanh toán
+  HELD = 'HELD', // đang giữ chỗ, chờ thanh toán
   BOOKED = 'BOOKED',
   CANCELLED = 'CANCELLED',
 }
 
-/** Trạng thái buổi học — xem sơ đồ trong docs/SDD.md */
 export enum BookingStatus {
   PENDING_PAYMENT = 'PENDING_PAYMENT',
   EXPIRED = 'EXPIRED',
@@ -62,39 +56,36 @@ export enum PaymentProvider {
   VNPAY = 'VNPAY',
 }
 
-/** Kết quả từ cổng thanh toán */
 export enum PaymentStatus {
   PENDING = 'PENDING',
   SUCCESS = 'SUCCESS',
   FAILED = 'FAILED',
-  /** Lần thanh toán bị bỏ dở: buổi học đã rời trạng thái chờ thanh toán (đã trả bằng lần khác, hết giờ giữ chỗ, bị hủy) */
+  // bỏ dở: hết giờ giữ chỗ, bị hủy hoặc đã trả bằng lần khác
   EXPIRED = 'EXPIRED',
 }
 
-/** Trạng thái tiền giữ hộ (escrow) */
 export enum EscrowStatus {
-  NONE = 'NONE', // chưa trả tiền
-  HELD = 'HELD', // hệ thống đang giữ
-  RELEASED = 'RELEASED', // đã giải ngân cho gia sư
-  REFUNDED = 'REFUNDED', // đã hoàn cho học viên
-  FROZEN = 'FROZEN', // đóng băng do tranh chấp
+  NONE = 'NONE',
+  HELD = 'HELD',
+  RELEASED = 'RELEASED',
+  REFUNDED = 'REFUNDED',
+  FROZEN = 'FROZEN', // đang có khiếu nại
 }
 
 export enum WalletType {
   USER = 'USER',
-  ESCROW = 'ESCROW', // ví hệ thống chứa tiền đang giữ
-  PLATFORM = 'PLATFORM', // ví hệ thống nhận hoa hồng
+  ESCROW = 'ESCROW',
+  PLATFORM = 'PLATFORM',
 }
 
-/** Loại dòng sổ cái */
 export enum WalletTxType {
-  PAYMENT_IN = 'PAYMENT_IN', // tiền học viên trả vào ví escrow
-  ESCROW_OUT = 'ESCROW_OUT', // tiền rời ví escrow (giải ngân hoặc hoàn)
-  RELEASE_TO_TUTOR = 'RELEASE_TO_TUTOR', // gia sư nhận (đã trừ hoa hồng)
-  COMMISSION = 'COMMISSION', // nền tảng nhận hoa hồng
-  REFUND = 'REFUND', // học viên nhận tiền hoàn
-  WITHDRAWAL_HOLD = 'WITHDRAWAL_HOLD', // trừ ví khi gia sư yêu cầu rút
-  WITHDRAWAL_REVERSAL = 'WITHDRAWAL_REVERSAL', // cộng lại khi admin từ chối rút
+  PAYMENT_IN = 'PAYMENT_IN',
+  ESCROW_OUT = 'ESCROW_OUT',
+  RELEASE_TO_TUTOR = 'RELEASE_TO_TUTOR',
+  COMMISSION = 'COMMISSION',
+  REFUND = 'REFUND',
+  WITHDRAWAL_HOLD = 'WITHDRAWAL_HOLD',
+  WITHDRAWAL_REVERSAL = 'WITHDRAWAL_REVERSAL', // hoàn lại ví khi admin từ chối
 }
 
 export enum WithdrawalStatus {
@@ -104,16 +95,16 @@ export enum WithdrawalStatus {
 }
 
 export enum DisputeCategory {
-  TUTOR_NO_SHOW = 'TUTOR_NO_SHOW', // gia sư không đến
-  QUALITY = 'QUALITY', // chất lượng buổi học
-  INAPPROPRIATE = 'INAPPROPRIATE', // hành vi/nội dung không phù hợp
+  TUTOR_NO_SHOW = 'TUTOR_NO_SHOW',
+  QUALITY = 'QUALITY',
+  INAPPROPRIATE = 'INAPPROPRIATE',
   OTHER = 'OTHER',
 }
 
 export enum DisputeStatus {
   OPEN = 'OPEN',
-  RESOLVED_RELEASE = 'RESOLVED_RELEASE', // admin quyết giải ngân cho gia sư
-  RESOLVED_REFUND = 'RESOLVED_REFUND', // admin quyết hoàn tiền học viên
+  RESOLVED_RELEASE = 'RESOLVED_RELEASE',
+  RESOLVED_REFUND = 'RESOLVED_REFUND',
 }
 
 export enum DisputeDecision {

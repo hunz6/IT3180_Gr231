@@ -1,8 +1,5 @@
 // @ts-check
-//  Đa ngôn ngữ (react-i18next). Tiếng Việt là mặc định và là ngôn ngữ dự phòng.
-//  Đã dịch: khung trang (menu, thanh trên, chân trang), trang chủ, đăng nhập,
-//  đăng ký, quên mật khẩu và thông báo lỗi form. Các trang bên trong ứng dụng
-//  vẫn tiếng Việt; dịch thêm bằng cách thêm khóa vào locales/*.json rồi dùng t('...').
+// Mới dịch khung trang, trang chủ và các trang đăng nhập/đăng ký
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
@@ -19,8 +16,8 @@ i18n
     resources: { vi: { translation: vi }, en: { translation: en } },
     fallbackLng: 'vi',
     supportedLngs: LANGUAGES,
-    nonExplicitSupportedLngs: true, // en-US -> en
-    interpolation: { escapeValue: false }, // React đã tự escape
+    nonExplicitSupportedLngs: true,
+    interpolation: { escapeValue: false },
     detection: { order: ['localStorage', 'navigator'], lookupLocalStorage: LANG_KEY, caches: ['localStorage'] },
     returnNull: false,
   });

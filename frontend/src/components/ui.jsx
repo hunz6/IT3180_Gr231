@@ -1,15 +1,8 @@
-//  Bộ component giao diện dùng chung (TV2 phụ trách)
-//
-//  Từ 30/11/2026: các component cơ bản được dựng trên shadcn/ui
-//  (code gốc nằm trong thư mục components/ui/: button.jsx, input.jsx, dialog.jsx…).
-//  File này giữ NGUYÊN cách gọi cũ (<Button variant="secondary">,
-//  <Modal open onClose>, <Tabs tabs value onChange>…) nên các trang
-//  không phải sửa. Trang mới có thể import thẳng shadcn, ví dụ:
-//    import { Button } from '@/components/ui/button';
+// Component dùng chung, dựng trên shadcn/ui (components/ui/)
 import { cloneElement, isValidElement, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowUpDown, Search } from 'lucide-react';
-import { initials, money } from '../utils/format';
+import { initials } from '../utils/format';
 import { cn } from '@/lib/utils';
 import { Button as UIButton } from './ui/button';
 import { Input as UIInput } from './ui/input';
@@ -26,18 +19,14 @@ import { Card } from './ui/card';
 import { Skeleton } from './ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
-/** Ghép class (giữ tên cũ `cx`; nay dùng cn của shadcn để gộp class Tailwind đúng thứ tự) */
 const cx = cn;
 export { cx, cn };
 
-// Tên variant cũ của TutorHub -> variant của shadcn
+// tên variant dùng trong app -> variant của shadcn
 const VARIANT = { primary: 'default', secondary: 'outline', ghost: 'ghost', danger: 'destructive', ok: 'ok' };
 const SIZE = { sm: 'sm', md: 'default', lg: 'lg' };
 
-/**
- * Chú thích nhỏ khi rê chuột hoặc focus bàn phím vào một nút chỉ có icon.
- *   <Hint label="Xóa lịch"><button aria-label="Xóa lịch">…</button></Hint>
- */
+// tooltip cho nút chỉ có icon
 export function Hint({ label, children, side = 'top' }) {
   if (!label) return children;
   return (
@@ -48,7 +37,6 @@ export function Hint({ label, children, side = 'top' }) {
   );
 }
 
-/** Nút chỉ có icon thì cần aria-label; nút sẽ tự có tooltip hiện đúng chữ đó. */
 export function Button({ variant = 'primary', size = 'md', loading, disabled, to, className, children, type = 'button', tooltip, ...rest }) {
   const v = VARIANT[variant] || variant;
   const s = SIZE[size] || size;
@@ -94,7 +82,7 @@ export function Button({ variant = 'primary', size = 'md', loading, disabled, to
 }
 
 export function Field({ label, hint, error, children, className, htmlFor }) {
-  // Tự nối <label> với ô nhập (để trình đọc màn hình đọc đúng tên ô) khi trang không truyền htmlFor/id
+  // tự nối label với ô nhập
   const autoId = useId();
   const only = isValidElement(children) ? children : null;
   const id = htmlFor || only?.props.id || autoId;
@@ -131,7 +119,6 @@ export function Input(props) {
   return <UIInput {...props} />;
 }
 
-/** Select gốc của trình duyệt (vẫn dùng <option> như cũ), giao diện shadcn */
 export function Select({ children, ...rest }) {
   return <NativeSelect {...rest}>{children}</NativeSelect>;
 }
@@ -148,7 +135,6 @@ export function Badge({ tone = 'neutral', children, className }) {
   );
 }
 
-/** Hiển thị trạng thái từ bảng nhãn [label, tone] */
 export function StatusBadge({ map, value, className }) {
   const [label, tone] = map[value] || [value, 'neutral'];
   return (
@@ -159,14 +145,7 @@ export function StatusBadge({ map, value, className }) {
   );
 }
 
-export function Money({ value, className }) {
-  return <span className={cx('tabular font-semibold', className)}>{money(value)}</span>;
-}
-
-/**
- * "Điểm bút đỏ": điểm đánh giá trung bình viết tay trong vòng tròn đỏ,
- * như cô giáo chấm điểm. Là chi tiết nhận diện của TutorHub.
- */
+// Điểm trung bình trong vòng tròn đỏ
 export function GradeMark({ score, count, size = 'md', animate = false }) {
   const has = count > 0 && score;
   const dims = size === 'lg' ? 'size-[72px] text-[34px]' : size === 'sm' ? 'size-10 text-[19px]' : 'size-14 text-[26px]';
@@ -205,10 +184,6 @@ export function Spinner({ className }) {
   return <Loader2 className={cx('size-5 animate-spin text-violet', className)} aria-label="Đang tải" />;
 }
 
-/**
- * Khung chờ khi trang đang tải: hình dạng giống trang thật (tiêu đề, ô số liệu, danh sách)
- * nên người dùng không thấy trang "nhảy" khi dữ liệu về. Dùng cho mọi trang và khi tải trang lười (lazy).
- */
 export function PageLoader() {
   return (
     <div className="animate-in fade-in-0 duration-300" role="status" aria-label="Đang tải">
@@ -272,9 +247,8 @@ export function Alert({ tone = 'info', children, className }) {
   );
 }
 
-/** Hộp thoại (Radix Dialog qua shadcn): có khóa focus, Esc để đóng, đọc được bằng trình đọc màn hình */
 export function Modal({ open, onClose, title, description, children, footer, width = 'max-w-lg' }) {
-  // width cũ dạng "max-w-xl" -> cần thêm "sm:" vì shadcn đặt sẵn sm:max-w-lg
+  // shadcn đặt sẵn sm:max-w-lg nên phải thêm "sm:" để ghi đè
   const w = width
     .split(' ')
     .map((c) => (c.startsWith('max-w-') ? `${c} sm:${c}` : c))
@@ -293,7 +267,6 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   );
 }
 
-/** Phân trang. Truyền thêm pageSize + onPageSizeChange để hiện ô chọn "10 / 20 / 50 dòng". */
 export function Pagination({ page, totalPages, onChange, pageSize, onPageSizeChange, sizes = [10, 20, 50] }) {
   const showNav = totalPages && totalPages > 1;
   if (!showNav && !onPageSizeChange) return null;
@@ -367,7 +340,6 @@ export function Panel({ title, actions, children, className, padded = true }) {
   );
 }
 
-/** Thanh tab kiểu gạch chân (shadcn Tabs, variant "line") — chỉ điều khiển giá trị, nội dung do trang tự render */
 export function Tabs({ tabs, value, onChange }) {
   return (
     <UITabs value={value} onValueChange={onChange} className="mb-4">
@@ -376,7 +348,7 @@ export function Tabs({ tabs, value, onChange }) {
           <TabsTrigger
             key={t.value}
             value={t.value}
-            // Trang tự render nội dung theo tab nên không có TabsContent: bỏ aria-controls trỏ vào phần tử không tồn tại
+            // không dùng TabsContent nên bỏ aria-controls
             aria-controls={undefined}
             className="flex-none rounded-none px-3 py-2 text-[15px] font-normal text-ink-soft after:bg-violet data-[state=active]:font-semibold data-[state=active]:text-violet group-data-[orientation=horizontal]/tabs:after:bottom-[-1px]"
           >
@@ -398,13 +370,8 @@ const fold = (v) =>
     .replace(/Đ/g, 'D')
     .toLowerCase();
 
-/**
- * Bảng dữ liệu, cuộn ngang trên màn hình nhỏ.
- * - columns[i].sortable: bấm tiêu đề để sắp xếp (tăng → giảm → bỏ). Giá trị sắp xếp lấy từ
- *   columns[i].sortValue(row) nếu có, không thì row[key]. Chỉ sắp xếp các dòng của trang đang xem.
- * - searchable: hiện ô "Tìm nhanh" lọc các dòng đang xem (không dấu, không phân biệt hoa thường).
- *   Mặc định tìm trên mọi giá trị của dòng; truyền searchText(row) để chỉ định.
- */
+// Cột có sortable thì bấm tiêu đề để sắp xếp, searchable thì hiện ô tìm nhanh.
+// Chỉ áp dụng trên các dòng của trang đang xem.
 export function Table({ columns, rows, empty = 'Chưa có dữ liệu', rowKey = 'id', onRowClick, searchable, searchText, toolbar }) {
   const [sort, setSort] = useState(null); // { key, dir: 1 | -1 }
   const [q, setQ] = useState('');

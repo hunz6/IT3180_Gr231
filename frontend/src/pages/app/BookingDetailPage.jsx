@@ -14,7 +14,6 @@ import { dateTime, lessonTime, money } from '../../utils/format';
 import { BOOKING_STATUS, DISPUTE_CATEGORY, DISPUTE_STATUS, ESCROW_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
-/** Tiền của buổi học đang ở đâu */
 function MoneyPanel({ b, viewerRole }) {
   const p = b.payment;
   if (!p) {
@@ -239,7 +238,6 @@ export function BookingDetailPage() {
         <BookingProgress b={b} />
       </Panel>
 
-      {/* Việc cần làm ngay */}
       {a.canPay && (
         <Alert tone="warn" className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="tabular">Khung giờ đang được giữ cho bạn thêm {mmss(holdLeft)}. Thanh toán để chốt buổi học.</span>

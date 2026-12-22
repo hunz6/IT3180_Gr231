@@ -1,5 +1,3 @@
-// Kịch bản E2E luồng chính: tìm gia sư -> đặt buổi -> thanh toán -> tua giờ
-// -> học viên xác nhận + đánh giá -> gia sư nhận tiền -> admin thấy sổ sách khớp.
 import { expect, test } from '@playwright/test';
 import { ACCOUNTS, api, apiToken, login, parseMoney } from './helpers';
 
@@ -25,12 +23,12 @@ test('học viên tìm gia sư, giữ chỗ và thanh toán', async ({ page }) =
   await login(page, ACCOUNTS.student);
   await page.goto('/tutors');
   await expect(page.locator('a[href^="/tutors/"]').first()).toBeVisible();
-  // Mở đúng hồ sơ của tài khoản gia sư mẫu để bước sau kiểm tra được ví của gia sư này
+  // chọn đúng gia sư mẫu để lát kiểm tra ví
   await page.goto(`/tutors/${tutorProfileId}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Lịch trống' }).click();
-  // Chọn khung giờ trống đầu tiên; tuần này hết chỗ thì sang tuần sau
+  // tuần này hết chỗ thì sang tuần sau
   const slot = page.locator('button[aria-pressed]:not([disabled])');
   for (let i = 0; i < 4 && (await slot.count()) === 0; i++) await page.getByRole('button', { name: 'Tuần sau' }).click();
   await slot.first().click();
@@ -41,7 +39,6 @@ test('học viên tìm gia sư, giữ chỗ và thanh toán', async ({ page }) =
   await page.getByRole('button', { name: 'Thanh toán thành công' }).click();
   await expect(page).toHaveURL(/bookingId=(\d+)/);
   bookingId = Number(new URL(page.url()).searchParams.get('bookingId'));
-  // Trang kết quả đọc trạng thái thật từ backend
   await expect(page.getByRole('heading', { name: 'Thanh toán thành công' })).toBeVisible();
   await page.goto(`/payment/result?bookingId=${bookingId}&status=failed`);
   await expect(page.getByRole('heading', { name: 'Thanh toán thành công' })).toBeVisible();

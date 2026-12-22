@@ -2,8 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Gọi API khi component mount / khi deps đổi.
- * const { data, loading, error, reload, setData } = useAsync(() => http.get('/x'), [id])
  * @template T
  * @param {() => Promise<T>} fn
  * @param {import('react').DependencyList} [deps]

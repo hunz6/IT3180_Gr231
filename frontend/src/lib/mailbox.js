@@ -1,6 +1,5 @@
 // @ts-check
-// Vé xem hộp thư demo: backend phát khi đăng ký / gửi lại mã (chỉ ở chế độ demo).
-// Vé chỉ mở được thư mã OTP đăng ký của đúng email đó, hết hạn sau 30 phút.
+// Vé xem hộp thư demo, backend trả về khi đăng ký
 
 const KEY = 'tutorhub-mailbox-ticket';
 
@@ -10,7 +9,7 @@ export function saveMailboxTicket(ticket) {
   try {
     localStorage.setItem(KEY, ticket);
   } catch {
-    // trình duyệt chặn lưu trữ: người dùng vẫn đăng nhập admin để xem được
+    // localStorage bị chặn
   }
 }
 

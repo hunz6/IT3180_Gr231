@@ -1,7 +1,6 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { Timestamped } from '../../../common/timestamped';
 
-/** Nhật ký thao tác của admin (ghi tự động bởi AuditInterceptor) */
 @Entity('audit_logs')
 @Index(['createdAt'])
 export class AuditLog extends Timestamped {

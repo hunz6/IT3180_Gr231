@@ -32,7 +32,7 @@ describe('verifyUploadedFile', () => {
   });
 
   it('đổi đuôi cho khớp nội dung thật và bỏ metadata EXIF', async () => {
-    const f = fakeMulter('photo.pdf', 'application/pdf'); // trình duyệt khai sai: thực ra là JPEG
+    const f = fakeMulter('photo.pdf', 'application/pdf'); // thực ra là JPEG
     await sharp({ create: { width: 40, height: 30, channels: 3, background: '#4a3aa6' } })
       .jpeg()
       .withMetadata({ exif: { IFD0: { Copyright: 'GPS-secret' } } })

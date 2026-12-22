@@ -4,7 +4,6 @@ import { bigintTransformer } from '../../../common/money';
 import { Timestamped } from '../../../common/timestamped';
 import { User } from '../../m1-account/entities/user.entity';
 
-/** Yêu cầu rút tiền của gia sư (admin duyệt, chuyển khoản mô phỏng) */
 @Entity('withdrawals')
 @Index(['status', 'createdAt'])
 export class Withdrawal extends Timestamped {

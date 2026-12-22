@@ -1,4 +1,3 @@
-// Hộp thư demo không lộ mã OTP cho người lạ
 import { expect, test } from '@playwright/test';
 import { ACCOUNTS, login } from './helpers';
 

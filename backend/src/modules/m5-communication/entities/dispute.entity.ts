@@ -3,7 +3,6 @@ import { DisputeCategory, DisputeStatus } from '../../../common/enums';
 import { Timestamped } from '../../../common/timestamped';
 import { Booking } from '../../m3-booking/entities/booking.entity';
 
-/** Khiếu nại/tranh chấp của học viên về một buổi học (tiền bị đóng băng tới khi admin xử lý) */
 @Entity('disputes')
 @Index(['status', 'createdAt'])
 export class Dispute extends Timestamped {

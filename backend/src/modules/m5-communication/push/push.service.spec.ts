@@ -2,11 +2,11 @@ import { createECDH, randomBytes } from 'crypto';
 import * as webpush from 'web-push';
 import { PushService } from './push.service';
 
-// Không gọi mạng thật: thay hàm gửi, giữ nguyên phần sinh khóa/mã hóa của web-push
+// chỉ thay hàm gửi, không gọi mạng thật
 jest.mock('web-push', () => ({ ...jest.requireActual('web-push'), sendNotification: jest.fn() }));
 const sendMock = webpush.sendNotification as jest.Mock;
 
-/** Khóa của một "trình duyệt" giả: p256dh là khóa công khai ECDH P-256, auth là 16 byte ngẫu nhiên */
+// khóa giả của một trình duyệt
 function browserKeys() {
   const ecdh = createECDH('prime256v1');
   ecdh.generateKeys();
@@ -47,7 +47,6 @@ describe('PushService', () => {
     expect(target).toEqual({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } });
     expect(JSON.parse(payload as string)).toMatchObject({ title: 'Có buổi học mới', link: '/app/bookings/1' });
 
-    // Kiểm tra phần mã hóa thật (không gửi mạng): web-push dựng request đầy đủ
     const req = webpush.generateRequestDetails(target as any, payload as string);
     expect(req.headers['Content-Encoding']).toBe('aes128gcm');
     expect(String(req.headers.Authorization)).toMatch(/^vapid t=.+, k=.+/);

@@ -4,7 +4,6 @@ import { Avatar, Badge, GradeMark, Button } from './ui';
 import { money, shortDay, time } from '../utils/format';
 import { TEACHING_MODE } from '../utils/labels';
 
-/** Một dòng gia sư trong danh sách (như một dòng trong sổ điểm) */
 export function TutorRow({ t }) {
   return (
     <article className="grid gap-4 border-b border-line px-5 py-5 last:border-0 sm:grid-cols-[1fr_auto]">

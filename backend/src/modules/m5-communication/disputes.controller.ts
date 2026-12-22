@@ -31,7 +31,6 @@ class AdminDisputeQueryDto extends PageQueryDto {
 export class DisputesController {
   constructor(private readonly disputes: DisputesService) {}
 
-  /** Học viên mở khiếu nại, kèm tối đa 3 file bằng chứng (ảnh/PDF) */
   @Roles(Role.STUDENT)
   @Post('disputes')
   @ApiConsumes('multipart/form-data')

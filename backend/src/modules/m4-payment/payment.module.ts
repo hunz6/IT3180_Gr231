@@ -11,10 +11,7 @@ import { PaymentsService } from './payments.service';
 import { WalletService } from './wallet.service';
 import { WithdrawalsService } from './withdrawals.service';
 
-/**
- * M4 - Thanh toán, Escrow & Ví (TV4)
- * Không import BookingModule: báo thanh toán thành công cho M3 qua sự kiện payment.succeeded.
- */
+// Không import BookingModule, báo cho M3 qua event để tránh import vòng
 @Module({
   imports: [TypeOrmModule.forFeature([Payment, Wallet, WalletTransaction, Withdrawal, Booking])],
   controllers: [PaymentsController, WalletsController, WithdrawalsController, AdminFinanceController],

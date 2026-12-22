@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 
-//  AppException — lỗi nghiệp vụ có errorCode để frontend xử lý
+// Lỗi nghiệp vụ, kèm errorCode cho frontend
 export class AppException extends HttpException {
   constructor(
     message: string,

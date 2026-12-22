@@ -4,13 +4,6 @@ import { cfg } from '../../config/configuration';
 import { AvailabilityService } from './availability.service';
 import { BookingsService } from './bookings.service';
 
-/**
- * Job chạy định kỳ (mỗi 30 giây) chuyển trạng thái tự động:
- *  1) Hết hạn giữ chỗ chưa thanh toán     PENDING_PAYMENT -> EXPIRED
- *  2) Hết giờ học                          CONFIRMED -> AWAITING_CONFIRMATION
- *  3) Quá hạn khiếu nại không ai xác nhận AWAITING_CONFIRMATION -> COMPLETED (tự giải ngân)
- *  4) Mỗi giờ: sinh thêm slot từ lịch lặp tuần
- */
 @Injectable()
 export class BookingJobsService {
   private readonly logger = new Logger('BookingJobs');

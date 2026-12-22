@@ -6,7 +6,6 @@ import { User } from '../../m1-account/entities/user.entity';
 import { Subject } from '../../m2-tutor/entities/subject.entity';
 import { TutorProfile } from '../../m2-tutor/entities/tutor-profile.entity';
 
-/** Buổi học. Vòng đời trạng thái: xem booking-state.ts và docs/SDD.md */
 @Entity('bookings')
 @Index(['studentId', 'status'])
 @Index(['tutorUserId', 'status'])
@@ -15,7 +14,7 @@ export class Booking extends Timestamped {
   @PrimaryGeneratedColumn()
   id: number;
 
-  /** Mã hiển thị, vd. BK-000123 */
+  // vd. BK-000123
   @Column({ type: 'varchar', length: 20, nullable: true })
   code: string | null;
 
@@ -33,17 +32,14 @@ export class Booking extends Timestamped {
   @JoinColumn({ name: 'tutorProfileId' })
   tutorProfile: TutorProfile;
 
-  /** Lưu thẳng userId của gia sư để truy vấn nhanh */
+  // lưu thêm để khỏi join khi lọc theo gia sư
   @Column()
   tutorUserId: number;
 
   @Column()
   slotId: number;
 
-  /**
-   * = slotId khi booking còn hiệu lực, NULL khi đã hết hạn/hủy/hoàn.
-   * Có UNIQUE -> DB chặn 2 booking hiệu lực trên cùng 1 slot (chống đặt trùng tầng cuối).
-   */
+  // = slotId khi còn hiệu lực, NULL khi đã hủy/hết hạn. UNIQUE để không đặt trùng slot.
   @Index({ unique: true })
   @Column({ type: 'int', nullable: true })
   activeSlotKey: number | null;
@@ -82,14 +78,14 @@ export class Booking extends Timestamped {
   @Column({ type: 'datetime', precision: 3, nullable: true })
   completedAt: Date | null;
 
-  /** STUDENT | AUTO | ADMIN */
+  // STUDENT | AUTO | ADMIN
   @Column({ type: 'varchar', length: 10, nullable: true })
   completedBy: string | null;
 
   @Column({ type: 'datetime', precision: 3, nullable: true })
   cancelledAt: Date | null;
 
-  /** STUDENT | TUTOR | SYSTEM */
+  // STUDENT | TUTOR | SYSTEM
   @Column({ type: 'varchar', length: 10, nullable: true })
   cancelledBy: string | null;
 
