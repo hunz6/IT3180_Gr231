@@ -1,7 +1,3 @@
-# Chạy toàn bộ TutorHub: docker compose up --build
-#   Web:      http://localhost:5173
-#   API:      http://localhost:9090/api   (Swagger: /api/docs)
-# Cấu hình lấy từ file .env cạnh file này (copy từ .env.example)
 services:
   mysql:
     image: mysql:8.0

@@ -4,7 +4,7 @@ import { ChevronDownIcon } from 'lucide-react';
 function NativeSelect({ className, size = 'default', ...props }) {
   return (
     <div
-      // TutorHub: className (độ rộng, margin) áp cho khung ngoài; select luôn rộng 100%
+      // className áp cho khung ngoài
       className={cn('group/native-select relative w-full has-[select:disabled]:opacity-50', className)}
       data-slot="native-select-wrapper"
     >

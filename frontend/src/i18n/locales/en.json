@@ -22,7 +22,7 @@
     "profile": "Profile",
     "myWallet": "My wallet",
     "paymentHistory": "Payment history",
-    "footerProject": "TutorHub — Software Engineering course project, HUST",
+    "footerProject": "TutorHub - Software Engineering course project, HUST",
     "footerEscrow": "TutorHub holds your fee until the lesson is complete.",
     "hours": "{{count}} hours"
   },
@@ -53,7 +53,7 @@
   "authShell": {
     "note": "Confirm each lesson once it's done. Only then does your tutor get paid.",
     "body": "TutorHub holds the fee you pay. If something goes wrong, open a dispute within 48 hours and the money stays frozen until it's resolved.",
-    "project": "Software Engineering course project — HUST"
+    "project": "Software Engineering course project, HUST"
   },
   "login": {
     "title": "Log in",

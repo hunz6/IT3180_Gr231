@@ -9,15 +9,8 @@ import { MAILBOX_TICKET_TTL_SECONDS, mailboxEnabled, readMailboxTicket } from '.
 import { MailService } from '../../common/mail/mail.service';
 import { cfg } from '../../config/configuration';
 
-/**
- * Hộp thư demo: chỉ bật khi DEMO_MODE=true và MAIL_TRANSPORT=console.
- * Ai xem được gì:
- *   - quản trị viên đã đăng nhập: mọi thư (để demo quên mật khẩu, email thông báo)
- *   - người đã đăng nhập: thư gửi tới email của chính mình
- *   - chưa đăng nhập: phải có vé (mailboxTicket) nhận được khi đăng ký / gửi lại mã,
- *     và chỉ thấy thư mã OTP đăng ký của đúng email đó trong 30 phút gần nhất
- * Không ai chưa đăng nhập xem được mã đặt lại mật khẩu, nên không thể chiếm tài khoản qua hộp thư.
- */
+// Admin xem mọi thư, người đăng nhập xem thư của mình, người vừa đăng ký dùng vé
+// để xem mã OTP. Không cho khách xem mã đặt lại mật khẩu vì sẽ mất tài khoản.
 @ApiTags('Demo')
 @Controller('dev')
 export class DevMailController {

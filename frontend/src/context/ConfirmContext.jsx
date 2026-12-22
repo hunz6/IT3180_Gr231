@@ -12,14 +12,9 @@ import {
 
 const ConfirmCtx = createContext(null);
 
-// tone -> variant của Button (ok = xanh lá, danger = đỏ)
 const VARIANT = { ok: 'ok', danger: 'destructive', primary: 'default' };
 
-/**
- * Hộp "Bạn chắc chứ?" trước các thao tác liên quan đến tiền.
- *   const confirm = useConfirm();
- *   if (!(await confirm({ title: 'Duyệt rút tiền?', description: '…', confirmText: 'Duyệt', tone: 'ok' }))) return;
- */
+// const ok = await confirm({ title, description, confirmText, tone })
 export function ConfirmProvider({ children }) {
   const [opts, setOpts] = useState(null);
   const resolver = useRef(null);

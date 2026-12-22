@@ -21,7 +21,7 @@ export function TutorApplicationsPage() {
   const { data, loading, error, reload } = useAsync(() => adminTutorApi.list({ status, page, size }), [status, page, size]);
   const { data: counts, reload: reloadCounts } = useAsync(() => adminTutorApi.counts(), []);
 
-  // Mở thẳng hồ sơ từ link thông báo (?open=id)
+  // mở từ link thông báo ?open=id
   useEffect(() => {
     const id = Number(params.get('open'));
     if (id && data?.items) {

@@ -4,7 +4,6 @@ import { useToast } from '../context/ToastContext';
 import { disablePush, enablePush, pushStatus, pushSupported } from '../lib/pwa';
 import { Button } from './ui';
 
-/** Bật/tắt thông báo đẩy trên thiết bị đang dùng (nhận thông báo cả khi đã đóng tab) */
 export function PushToggle() {
   const toast = useToast();
   const [state, setState] = useState(null);

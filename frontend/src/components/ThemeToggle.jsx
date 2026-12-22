@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { Button } from './ui';
 
-/** Nút đổi giao diện sáng/tối (dùng ở thanh trên trang công khai) */
 export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const dark = theme === 'dark';

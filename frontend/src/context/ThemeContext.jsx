@@ -1,7 +1,7 @@
 // @ts-check
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-/** Khóa localStorage lưu lựa chọn giao diện; index.html đọc cùng khóa này để tránh nháy sáng khi tải trang */
+// index.html cũng đọc key này để không bị nháy trắng khi tải trang
 export const THEME_KEY = 'tutorhub-theme';
 
 /**
@@ -22,10 +22,7 @@ function readChoice() {
   }
 }
 
-/**
- * Giao diện sáng / tối / theo hệ thống.
- * `choice` là lựa chọn của người dùng, `theme` là giao diện đang hiển thị thực tế.
- */
+// choice là lựa chọn của người dùng (có thể là system), theme là màu đang hiện
 /** @param {{ children: import('react').ReactNode }} props */
 export function ThemeProvider({ children }) {
   const [choice, setChoiceState] = useState(readChoice);
@@ -53,7 +50,7 @@ export function ThemeProvider({ children }) {
         if (v === 'system') localStorage.removeItem(THEME_KEY);
         else localStorage.setItem(THEME_KEY, v);
       } catch {
-        /* chế độ riêng tư: vẫn đổi được trong phiên hiện tại */
+        /* localStorage bị chặn */
       }
     },
     [],

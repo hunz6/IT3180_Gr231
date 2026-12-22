@@ -8,13 +8,7 @@ import { User } from '../m1-account/entities/user.entity';
 import { OnGatewayConnection, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
-/**
- * Kênh realtime (Socket.IO). Client gửi JWT trong handshake: io({ auth: { token } }).
- * Mỗi người dùng vào phòng "user:<id>"; server đẩy sự kiện tới đúng người:
- *   - notification:new  (thông báo mới)
- *   - message:new       (tin nhắn mới)
- *   - message:read      (đối phương đã đọc)
- */
+// Client gửi JWT khi kết nối, mỗi người vào phòng user:<id>
 @WebSocketGateway({ cors: { origin: true, credentials: true } })
 export class RealtimeGateway implements OnGatewayConnection {
   private readonly logger = new Logger('Realtime');
@@ -31,7 +25,7 @@ export class RealtimeGateway implements OnGatewayConnection {
     try {
       const token = (client.handshake.auth?.token as string) || '';
       const payload: any = await this.jwt.verifyAsync(token);
-      // Cùng luật với JwtAuthGuard: tài khoản còn, không bị khóa, token chưa bị thu hồi do đổi mật khẩu
+      // kiểm tra giống JwtAuthGuard
       const user = await this.users.findOne({ where: { id: Number(payload.sub) }, select: { id: true, status: true, tokenVersion: true } });
       if (!user || user.status === UserStatus.LOCKED || !isTokenVersionCurrent(payload, user)) throw new Error('token bị từ chối');
       client.data.userId = Number(payload.sub);

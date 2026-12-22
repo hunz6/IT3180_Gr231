@@ -25,7 +25,6 @@ const addDays = (key, n) => {
   return d.toISOString().slice(0, 10);
 };
 
-/** Học viên chọn một khung giờ trống của gia sư rồi giữ chỗ + thanh toán */
 export function SlotPicker({ tutor, disabled }) {
   const { user } = useAuth();
   const toast = useToast();
@@ -86,7 +85,6 @@ export function SlotPicker({ tutor, disabled }) {
           <span className="hidden text-sm text-ink-soft sm:inline">
             {dayLabel(days[0]).day} – {dayLabel(days[6]).day}
           </span>
-          {/* Lịch tháng: ngày có giờ trống in đậm, ngày không có thì không chọn được */}
           <div className="w-28">
             <DatePicker
               value={days[0]}

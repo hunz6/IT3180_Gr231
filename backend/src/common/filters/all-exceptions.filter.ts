@@ -2,7 +2,6 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logge
 import { QueryFailedError } from 'typeorm';
 import { ApiResponse } from '../api-response';
 
-//  GlobalExceptionHandler — mọi lỗi đều trả về ApiResponse thống nhất
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger('ExceptionFilter');
@@ -10,7 +9,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const res = ctx.getResponse();
-    if (!res || typeof res.status !== 'function') return; // không phải HTTP (vd. websocket)
+    if (!res || typeof res.status !== 'function') return; // websocket
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Lỗi hệ thống, vui lòng thử lại sau';
@@ -22,7 +21,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const body = exception.getResponse() as any;
       if (typeof body === 'object' && body !== null) {
         if (Array.isArray(body.message)) {
-          // Lỗi từ ValidationPipe (@Valid thất bại)
+          // lỗi validate DTO
           message = body.message.join('; ');
           errorCode = 'VALIDATION_FAILED';
         } else {

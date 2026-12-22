@@ -19,12 +19,7 @@ export interface NotifyPayload {
   link?: string;
 }
 
-/**
- * NotificationService dùng chung cho mọi module:
- *   notify(userId, { type, title, body, link }, { email: true })
- * -> lưu DB + đẩy realtime + thông báo đẩy tới thiết bị đã bật + (tùy chọn) gửi email.
- * Lỗi gửi thông báo không làm hỏng nghiệp vụ gọi nó.
- */
+// Lưu DB, đẩy realtime, Web Push và email nếu cần. Lỗi gửi không ảnh hưởng nghiệp vụ gọi nó.
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
@@ -44,7 +39,7 @@ export class NotificationsService {
       try {
         const n = await this.repo.save(this.repo.create({ userId, type: p.type, title: p.title, body: p.body ?? null, link: p.link ?? null }));
         this.gateway.emitToUser(userId, 'notification:new', this.toDto(n));
-        // Không chờ: dịch vụ đẩy chậm không làm chậm nghiệp vụ; PushService tự nuốt lỗi
+        // không await để khỏi chậm request
         void this.push.sendToUser(userId, { title: p.title, body: p.body, link: p.link, tag: `n${n.id}` });
         if (opts.email) {
           const u = await this.users.findOneBy({ id: userId });

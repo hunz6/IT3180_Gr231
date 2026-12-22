@@ -14,7 +14,7 @@ const badgeVariants = cva(
         outline: 'border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         ghost: '[a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 [a&]:hover:underline',
-        // Các tông trạng thái của TutorHub (dùng qua <Badge tone=...> trong ui/index.jsx)
+        // màu trạng thái của TutorHub
         ok: 'bg-ok-tint text-ok',
         warn: 'bg-warn-tint text-warn',
         bad: 'bg-redpen-tint text-redpen-dark',

@@ -3,16 +3,13 @@ import { WalletType } from '../../../common/enums';
 import { bigintTransformer } from '../../../common/money';
 import { Timestamped } from '../../../common/timestamped';
 
-/**
- * Ví. Số dư chỉ thay đổi qua WalletService.post() kèm một dòng sổ cái (WalletTransaction).
- * Ví hệ thống: ESCROW (tiền đang giữ hộ), PLATFORM (hoa hồng).
- */
+// Số dư chỉ được đổi qua WalletService.post()
 @Entity('wallets')
 export class Wallet extends Timestamped {
   @PrimaryGeneratedColumn()
   id: number;
 
-  /** ESCROW | PLATFORM | USER-<userId> */
+  // ESCROW | PLATFORM | USER-<userId>
   @Index({ unique: true })
   @Column({ length: 30 })
   code: string;

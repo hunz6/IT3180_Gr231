@@ -5,9 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 
 /**
- * useForm + zod dùng chung cho mọi form:
- * - báo lỗi khi rời khỏi ô, sau đó báo ngay khi gõ (mode onTouched)
- * - đổi ngôn ngữ thì kiểm tra lại các ô đang báo lỗi để câu báo lỗi đổi theo
  * @param {import('zod').ZodType} schema
  * @param {Parameters<typeof useForm>[0]} [options]
  */

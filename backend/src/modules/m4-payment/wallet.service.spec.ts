@@ -1,7 +1,6 @@
 import { WalletTxType } from '../../common/enums';
 import { WalletService } from './wallet.service';
 
-/** Unit test WalletService.post với EntityManager giả lập */
 describe('WalletService.post', () => {
   let wallet: any;
   let saved: any[];
@@ -25,7 +24,6 @@ describe('WalletService.post', () => {
     const tx = await svc.post(manager, 1, 50_000, WalletTxType.RELEASE_TO_TUTOR, 'Nhận tiền', { bookingId: 9 });
     expect(wallet.balance).toBe(150_000);
     expect(tx).toMatchObject({ walletId: 1, amount: 50_000, balanceAfter: 150_000, bookingId: 9, type: WalletTxType.RELEASE_TO_TUTOR });
-    // Khóa dòng ví trước khi đọc số dư
     expect(manager.findOne).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ lock: { mode: 'pessimistic_write' } }));
   });
 

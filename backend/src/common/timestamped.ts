@@ -1,9 +1,6 @@
 import { BeforeInsert, BeforeUpdate, Column } from 'typeorm';
 
-/**
- * createdAt/updatedAt do ứng dụng gán (giờ UTC), không dùng CURRENT_TIMESTAMP của MySQL
- * để tránh lệch múi giờ giữa máy chủ DB và ứng dụng.
- */
+// Tự gán giờ UTC, không dùng CURRENT_TIMESTAMP vì MySQL có thể khác múi giờ
 export abstract class Timestamped {
   @Column({ type: 'datetime', precision: 3 })
   createdAt: Date;

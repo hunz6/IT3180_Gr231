@@ -21,16 +21,15 @@ export interface Ctx {
   http: () => ReturnType<typeof request>;
 }
 
-/** Khởi động toàn bộ ứng dụng trên database test sạch */
 export async function createApp(): Promise<Ctx> {
   Logger.overrideLogger(['error']);
   const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = mod.createNestApplication<NestExpressApplication>({ logger: ['error'] });
   configureApp(app);
   await app.init();
-  app.getHttpServer().setMaxListeners(100); // supertest mở nhiều kết nối song song
+  app.getHttpServer().setMaxListeners(100);
   const ds = app.get(DataSource);
-  await ds.synchronize(true); // xóa sạch dữ liệu
+  await ds.synchronize(true);
   const configs = app.get(SystemConfigService);
   await configs.ensureDefaults();
   await app.get(ClockService).reset();
@@ -53,7 +52,7 @@ export async function login(ctx: Ctx, email: string): Promise<string> {
   return res.body.data.token;
 }
 
-/** Gia sư đã duyệt, học phí 200.000đ/giờ, có lịch trống ngày mai 19:00-21:00 */
+// học phí 200.000đ/giờ, rảnh ngày mai 19:00-21:00
 export async function approvedTutor(ctx: Ctx, opts: { hourlyRate?: number; inDays?: number; startTime?: string; endTime?: string } = {}) {
   const user = await createUser(ctx, Role.TUTOR, 'Gia sư');
   const subject = await ctx.ds.getRepository(Subject).findOneByOrFail({ slug: 'toan' });

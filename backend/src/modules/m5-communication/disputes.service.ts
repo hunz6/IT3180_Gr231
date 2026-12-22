@@ -14,12 +14,6 @@ import { ChatService } from './chat.service';
 import { Dispute } from './entities/dispute.entity';
 import { NotificationsService } from './notifications.service';
 
-/**
- * Tranh chấp:
- *  học viên mở (trong hạn khiếu nại) -> buổi học DISPUTED, tiền FROZEN
- *  gia sư phản hồi (tùy chọn)
- *  admin xem tin nhắn + bằng chứng -> giải ngân (COMPLETED) hoặc hoàn tiền (REFUNDED)
- */
 @Injectable()
 export class DisputesService {
   constructor(
@@ -141,7 +135,6 @@ export class DisputesService {
         tutorMarkedTaughtAt: b.tutorMarkedTaughtAt,
       },
       payment: payment ? { amount: payment.amount, escrowStatus: payment.escrowStatus, paidAt: payment.paidAt } : null,
-      // Admin xem toàn bộ tin nhắn giữa hai bên để làm bằng chứng
       conversation: isAdmin ? await this.chat.between(b.studentId, b.tutorUserId) : null,
       canRespond: viewer.id === b.tutorUserId && d.status === DisputeStatus.OPEN,
       canResolve: isAdmin && d.status === DisputeStatus.OPEN,

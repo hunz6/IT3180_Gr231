@@ -7,7 +7,6 @@ import { dateTime, money } from '../../utils/format';
 import { ESCROW_STATUS, PAYMENT_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
-/** Dòng tiền: ví giữ hộ, ví hoa hồng, kiểm tra bất biến, danh sách thanh toán */
 export function FinancePage() {
   const [f, setF] = useState({ status: '', escrowStatus: '', q: '', page: 1 });
   const params = Object.fromEntries(Object.entries({ size: 15, ...f }).filter(([, v]) => v !== ''));

@@ -12,7 +12,6 @@ const SCOPE = {
   TICKET: 'Bạn vừa đăng ký trên trình duyệt này: chỉ thấy mã OTP đăng ký của email đó (30 phút gần nhất).',
 };
 
-/** Hộp thư demo: email hệ thống gửi đi khi chạy chế độ demo (không có SMTP). Mỗi người chỉ thấy thư của mình. */
 export function MailboxPage() {
   const { data, loading, error, reload } = useAsync(() => publicApi.devMails(mailboxTicket()), []);
   const items = data?.items;

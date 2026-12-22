@@ -1,11 +1,3 @@
-/**
- * Kiểm thử các ràng buộc nghiệp vụ cốt lõi:
- *  - học viên không giữ quá N buổi chưa thanh toán, không đặt 2 buổi trùng giờ
- *  - khóa gia sư -> buổi sắp tới được hoàn 100%, buổi chưa trả tiền bị hủy
- *  - học viên rút được tiền được hoàn
- *  - lần thanh toán bỏ dở chuyển EXPIRED nhưng vẫn nhận tiền tới muộn (rồi tự hoàn)
- *  - thống kê trạng thái lọc đúng cả học viên lẫn gia sư
- */
 import { BookingStatus, PaymentStatus, Role } from '../src/common/enums';
 import { BookingsService } from '../src/modules/m3-booking/bookings.service';
 import { Payment } from '../src/modules/m4-payment/entities/payment.entity';
@@ -59,7 +51,6 @@ describe('Giới hạn đặt lịch của học viên', () => {
     await bookAndPay(st.token, a.slotId);
     const r = await book(st.token, b.slotId).expect(409);
     expect(r.body.errorCode).toBe('STUDENT_TIME_CLASH');
-    // Học viên khác vẫn đặt bình thường
     const other = await student(ctx);
     await book(other.token, b.slotId).expect(201);
   });
@@ -101,7 +92,7 @@ describe('Ví học viên', () => {
     const tutor = await approvedTutor(ctx, { inDays: 11 });
     const st = await student(ctx);
     const id = await bookAndPay(st.token, tutor.slotId);
-    await ctx.http().post(`/api/bookings/${id}/cancel`).set(auth(st.token)).send({}).expect(200); // trước 24h -> hoàn 100%
+    await ctx.http().post(`/api/bookings/${id}/cancel`).set(auth(st.token)).send({}).expect(200);
     await ctx
       .http()
       .post('/api/withdrawals')

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** Đếm ngược tới `until`, tính theo đồng hồ máy chủ (serverNow) để đúng cả khi đang tua thời gian demo */
+// Đếm theo giờ server (serverNow) để vẫn đúng khi tua thời gian
 export function useCountdown(until, serverNow) {
   const [left, setLeft] = useState(() => (until ? new Date(until) - new Date(serverNow || Date.now()) : 0));
   useEffect(() => {

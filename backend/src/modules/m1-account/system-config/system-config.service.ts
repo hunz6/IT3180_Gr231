@@ -4,7 +4,6 @@ import { Repository } from 'typeorm';
 import { badRequest, notFound } from '../../../common/app.exception';
 import { SystemConfig } from '../entities/system-config.entity';
 
-/** Các khóa cấu hình admin sửa được + giá trị mặc định + giới hạn hợp lệ */
 export const CONFIG_DEFS: Record<string, { value: string; description: string; min: number; max: number }> = {
   'commission.percent': { value: '10', description: 'Phần trăm hoa hồng nền tảng thu trên mỗi buổi học', min: 0, max: 50 },
   'booking.holdMinutes': { value: '15', description: 'Thời gian giữ slot chờ thanh toán (phút)', min: 1, max: 120 },
@@ -27,7 +26,7 @@ export class SystemConfigService implements OnModuleInit {
     await this.init();
   }
 
-  /** Idempotent: các service khác có thể gọi để chắc chắn cấu hình đã nạp */
+  // service khác có thể gọi trước khi module này khởi tạo xong
   init(): Promise<void> {
     if (!this.initPromise) this.initPromise = this.ensureDefaults();
     return this.initPromise;
@@ -84,7 +83,6 @@ export class SystemConfigService implements OnModuleInit {
     return { key, value: String(n) };
   }
 
-  /** Dùng nội bộ (đồng hồ demo) */
   async setRaw(key: string, value: string) {
     await this.repo.save(this.repo.create({ key, value, updatedAt: new Date() }));
     this.cache.set(key, value);

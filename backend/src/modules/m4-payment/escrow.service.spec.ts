@@ -1,7 +1,6 @@
 import { EscrowStatus, PaymentStatus, WalletTxType } from '../../common/enums';
 import { EscrowService } from './escrow.service';
 
-/** Unit test EscrowService với WalletService/EntityManager giả lập (không cần DB) */
 describe('EscrowService', () => {
   const W = { ESCROW: { id: 1 }, PLATFORM: { id: 2 }, tutor: { id: 10 }, student: { id: 20 } };
   let posts: { walletId: number; amount: number; type: WalletTxType }[];
@@ -33,7 +32,7 @@ describe('EscrowService', () => {
       { walletId: 10, amount: 360_000, type: WalletTxType.RELEASE_TO_TUTOR },
       { walletId: 2, amount: 40_000, type: WalletTxType.COMMISSION },
     ]);
-    expect(posts.reduce((s, p) => s + p.amount, 0)).toBe(0); // tiền không tự sinh ra hay mất đi
+    expect(posts.reduce((s, p) => s + p.amount, 0)).toBe(0);
     expect(payment.escrowStatus).toBe(EscrowStatus.RELEASED);
     expect(payment.tutorAmount).toBe(360_000);
   });

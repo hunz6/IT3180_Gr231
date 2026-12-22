@@ -1,6 +1,6 @@
 import { User } from '../entities/user.entity';
 
-/** Không bao giờ trả passwordHash ra ngoài */
+// không trả passwordHash
 export function toUserDto(u: User) {
   return {
     id: u.id,

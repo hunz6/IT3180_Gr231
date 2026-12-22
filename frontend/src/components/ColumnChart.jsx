@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-/**
- * Biểu đồ cột một chuỗi (SVG thuần):
- *  - cột tối đa 24px, bo 4px ở đầu, mọc từ một đường đáy
- *  - lưới mảnh, nhãn trục bằng màu chữ (không dùng màu dữ liệu cho chữ)
- *  - chỉ ghi số trên cột cao nhất và cột cuối; giá trị còn lại xem khi rê chuột/focus hoặc ở bảng số liệu
- */
 const niceStep = (max, ticks = 4) => {
   if (max <= 0) return 1;
   const raw = max / ticks;

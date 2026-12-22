@@ -1,11 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { HIDDEN_KEYS, SystemConfigService } from './system-config.service';
 
-/**
- * Đồng hồ nghiệp vụ. Mọi mốc thời gian nghiệp vụ (giữ slot, hết giờ học, tự giải ngân)
- * đều lấy từ đây thay vì new Date(), để lúc demo admin có thể "tua thời gian"
- * (vd. +48 giờ) mà không phải chờ thật. Độ lệch lưu trong system_configs.
- */
+// Giờ dùng cho nghiệp vụ, có thể tua khi demo. Độ lệch lưu trong system_configs.
 @Injectable()
 export class ClockService implements OnModuleInit {
   private offsetMs = 0;

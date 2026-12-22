@@ -1,4 +1,4 @@
-// Integration/e2e test: cần MySQL thật (database tutorhub_test), xem README
+// cần MySQL, database tutorhub_test
 module.exports = {
   moduleFileExtensions: ['js', 'json', 'ts'],
   rootDir: '.',

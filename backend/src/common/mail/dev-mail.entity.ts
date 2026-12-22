@@ -1,7 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { Timestamped } from '../timestamped';
 
-/** Hộp thư dev: lưu email khi MAIL_TRANSPORT=console để demo OTP mà không cần SMTP */
+// Lưu email lại để xem OTP khi không cấu hình SMTP
 @Entity('dev_mails')
 export class DevMail extends Timestamped {
   @PrimaryGeneratedColumn()
@@ -16,7 +16,7 @@ export class DevMail extends Timestamped {
   @Column({ type: 'text' })
   body: string;
 
-  /** Loại thư (REGISTER, RESET_PASSWORD...) để hộp thư demo chỉ cho người đăng ký xem đúng mã OTP đăng ký */
+  // REGISTER, RESET_PASSWORD...
   @Column({ type: 'varchar', length: 30, nullable: true })
   purpose: string | null;
 }

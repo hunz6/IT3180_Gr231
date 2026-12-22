@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Sinh Postman collection từ Swagger của backend đang chạy.
-
-Cách dùng (backend đang chạy ở cổng 9090):
-    python3 scripts/gen-postman.py
-Kết quả: docs/openapi.json và docs/postman/TutorHub.postman_collection.json
-"""
+# Tạo docs/openapi.json và Postman collection từ Swagger, cần bật backend trước
 import json, re, urllib.request
 
 spec = json.load(urllib.request.urlopen('http://localhost:9090/api/docs-json'))

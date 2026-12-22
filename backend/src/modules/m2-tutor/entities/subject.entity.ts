@@ -1,6 +1,5 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
-/** Môn học (dữ liệu hệ thống, tạo sẵn khi khởi động) */
 @Entity('subjects')
 export class Subject {
   @PrimaryGeneratedColumn()
@@ -13,7 +12,7 @@ export class Subject {
   @Column({ length: 100 })
   slug: string;
 
-  /** Nhóm môn: Phổ thông, Ngoại ngữ, Tin học, Năng khiếu */
+  // Phổ thông, Ngoại ngữ, Tin học, Năng khiếu
   @Column({ length: 50 })
   groupName: string;
 

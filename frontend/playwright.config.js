@@ -1,13 +1,11 @@
-// Kiểm thử đầu-cuối (e2e) chạy trên trình duyệt thật với backend + MySQL thật.
-// Chuẩn bị: backend chạy ở :9090 với DEMO_MODE=true và dữ liệu mẫu (npm run seed).
-// Chạy: npm run e2e   (tự bật vite ở :5173 nếu chưa chạy)
+// Cần chạy backend ở cổng 9090 trước (DEMO_MODE=true)
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  fullyParallel: false, // các kịch bản dùng chung DB và đồng hồ demo nên chạy tuần tự
+  fullyParallel: false, // các test dùng chung DB và đồng hồ demo
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

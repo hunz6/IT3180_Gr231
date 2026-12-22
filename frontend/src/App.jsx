@@ -5,8 +5,6 @@ import { AppLayout } from './components/layout/AppLayout';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { GuestOnly, RequireAuth } from './components/RequireAuth';
 
-// Mỗi trang được tải lười (lazy): trình duyệt chỉ tải code của trang đang mở,
-// nên lần vào đầu tiên nhẹ hơn nhiều. Trong lúc tải hiện khung chờ PageLoader.
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));

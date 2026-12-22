@@ -53,7 +53,6 @@ export function PublicLayout() {
         </nav>
       </header>
       <main className="flex-1">
-        {/* Giữ khung trang khi trang con đang tải lười */}
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>

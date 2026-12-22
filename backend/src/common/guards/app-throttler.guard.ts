@@ -2,20 +2,15 @@ import { ExecutionContext, HttpStatus, Injectable, SetMetadata } from '@nestjs/c
 import { ThrottlerGuard, ThrottlerLimitDetail } from '@nestjs/throttler';
 import { AppException } from '../app.exception';
 
-/** Gắn lên endpoint nhạy cảm (đăng nhập, OTP, quên mật khẩu) để áp giới hạn chặt hơn */
 export const AUTH_RATE_LIMIT = 'authRateLimit';
 export const AuthRateLimit = () => SetMetadata(AUTH_RATE_LIMIT, true);
 
-/**
- * Giới hạn số lần gọi API (chống dò mật khẩu, spam OTP/email).
- * - Throttler "default": mọi API, tính theo IP.
- * - Throttler "auth": chỉ endpoint gắn @AuthRateLimit(), tính theo IP + email trong body,
- *   nên một người gõ sai không làm khóa cả phòng máy dùng chung IP.
- */
+// Giới hạn số request. API đăng nhập/OTP tính theo IP + email để một người gõ sai
+// không làm khóa những người khác dùng chung mạng.
 @Injectable()
 export class AppThrottlerGuard extends ThrottlerGuard {
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
-    if (ctx.getType() !== 'http') return true; // Socket.IO tự xác thực bằng JWT
+    if (ctx.getType() !== 'http') return true;
     return super.canActivate(ctx);
   }
 

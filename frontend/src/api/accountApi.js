@@ -1,4 +1,3 @@
-// M1 - Tài khoản & Quản trị
 import { http, requestWithMessage } from './client';
 
 export const authApi = {

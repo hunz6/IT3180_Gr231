@@ -5,17 +5,11 @@ import { Card } from './ui/card';
 import { money, shortDay, time } from '../utils/format';
 import { TEACHING_MODE } from '../utils/labels';
 
-/**
- * Thẻ gia sư dạng lưới (dùng ở trang chủ). Đầu thẻ là một mẩu giấy ô ly,
- * avatar "dán" lên trang vở, điểm bút đỏ ở góc như cô giáo chấm bài.
- * Cả thẻ bấm được để mở hồ sơ.
- */
 export function TutorCard({ t }) {
   const extra = t.subjects.length - 2;
   return (
     <Card className="group relative gap-0 overflow-hidden rounded-[var(--radius-md)] py-0 shadow-none transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(27,35,51,0.35)]">
       <div aria-hidden className="oly-paper h-20 border-b border-line" />
-      {/* Điểm bút đỏ chấm ở góc trang vở */}
       {t.ratingCount > 0 && t.ratingAvg ? (
         <div
           className="absolute right-4 top-4 grid size-12 rotate-[-8deg] place-items-center rounded-full border-2 border-redpen bg-surface/85 font-[family-name:var(--font-hand)] text-[22px] leading-none text-redpen"

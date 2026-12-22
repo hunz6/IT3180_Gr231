@@ -6,7 +6,6 @@ import { dateTime, money } from '../../utils/format';
 import { ESCROW_STATUS, PAYMENT_STATUS } from '../../utils/labels';
 import { useAsync } from '../../utils/useAsync';
 
-/** Học viên: lịch sử thanh toán + tiền đang giữ + tiền được hoàn */
 export function PaymentsPage() {
   const [page, setPage] = useState(1);
   const summary = useAsync(() => walletApi.me(), []);

@@ -8,10 +8,6 @@ import { useToast } from '../../context/ToastContext';
 import { lessonTime, money } from '../../utils/format';
 import { useAsync } from '../../utils/useAsync';
 
-/**
- * Cổng thanh toán GIẢ LẬP (PAYMENT_PROVIDER=mock) để demo không cần tài khoản VNPay/ngrok.
- * Bấm "Thanh toán thành công" = cổng thanh toán báo về kết quả thành công (giống IPN).
- */
 export function MockGatewayPage() {
   const [params] = useSearchParams();
   const txnRef = params.get('txnRef');

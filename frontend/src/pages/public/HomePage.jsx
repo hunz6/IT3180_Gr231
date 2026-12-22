@@ -14,7 +14,6 @@ import { useMeta } from '../../utils/useMeta';
 const PRICE_CAPS = [150000, 200000, 300000, 500000];
 const EXAMPLE_FEE = 300000;
 
-/** Phiếu minh họa đường đi của tiền: đây là thứ đặc trưng nhất của TutorHub */
 function EscrowSlip({ commission }) {
   const { t } = useTranslation();
   const fee = Math.round((EXAMPLE_FEE * commission) / 100);
@@ -67,7 +66,6 @@ const STEPS = [
   { icon: BadgeCheck, key: 'step3' },
 ];
 
-/** Ba bước, đánh số bằng nét bút đỏ viết tay */
 function HowItWorks() {
   const { t } = useTranslation();
   return (
@@ -179,7 +177,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Dải cam kết: số liệu lấy từ cấu hình hệ thống */}
       <section className="border-b border-line bg-surface">
         <dl className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:grid-cols-3">
           {[
@@ -208,7 +205,7 @@ export function HomePage() {
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featured.items.map((t, i) => (
-              // Điện thoại chỉ hiện 4 thẻ đầu cho gọn
+              // điện thoại chỉ hiện 4 thẻ
               <div key={t.id} className={i >= 4 ? 'hidden sm:grid' : 'grid'}>
                 <TutorCard t={t} />
               </div>
@@ -240,7 +237,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Lời mời gia sư: một trang vở ô ly lớn */}
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="oly-paper grid items-center gap-6 rounded-[var(--radius-md)] border border-line px-6 py-10 pl-16 md:grid-cols-[1fr_auto]">
           <div>

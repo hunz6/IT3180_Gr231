@@ -8,11 +8,11 @@ import { OtpPurpose } from '../../../common/enums';
 import { MailService } from '../../../common/mail/mail.service';
 import { EmailOtp } from '../entities/email-otp.entity';
 
-const OTP_TTL_MS = 10 * 60 * 1000; // 10 phút
+const OTP_TTL_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
-const RESEND_GAP_MS = 30 * 1000; // tối thiểu 30 giây giữa 2 lần gửi
+const RESEND_GAP_MS = 30 * 1000;
 
-/** Sinh, gửi và kiểm tra mã OTP qua email (dùng giờ thật, không theo đồng hồ demo) */
+// OTP dùng giờ thật, không theo đồng hồ demo
 @Injectable()
 export class OtpService {
   constructor(
@@ -25,7 +25,6 @@ export class OtpService {
     if (last && !last.usedAt && Date.now() - last.createdAt.getTime() < RESEND_GAP_MS) {
       throw new AppException('Vui lòng chờ 30 giây trước khi gửi lại mã', 'OTP_TOO_FREQUENT', HttpStatus.TOO_MANY_REQUESTS);
     }
-    // Vô hiệu các mã cũ chưa dùng
     await this.repo.update({ email, purpose, usedAt: IsNull() }, { usedAt: new Date() });
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');

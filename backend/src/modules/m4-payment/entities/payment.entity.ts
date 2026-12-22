@@ -3,10 +3,7 @@ import { EscrowStatus, PaymentProvider, PaymentStatus } from '../../../common/en
 import { bigintTransformer } from '../../../common/money';
 import { Timestamped } from '../../../common/timestamped';
 
-/**
- * Một lần thanh toán cho buổi học. status = kết quả từ cổng thanh toán,
- * escrowStatus = tiền đang ở đâu (giữ / giải ngân / hoàn / đóng băng).
- */
+// status là kết quả của cổng thanh toán, escrowStatus là tiền đang ở đâu
 @Entity('payments')
 @Index(['bookingId'])
 @Index(['studentId', 'createdAt'])
@@ -32,7 +29,7 @@ export class Payment extends Timestamped {
   @Column({ type: 'varchar', length: 10, default: EscrowStatus.NONE })
   escrowStatus: EscrowStatus;
 
-  /** Mã giao dịch gửi sang cổng thanh toán (vnp_TxnRef) */
+  // vnp_TxnRef
   @Index({ unique: true })
   @Column({ length: 64 })
   txnRef: string;

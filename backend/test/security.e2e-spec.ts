@@ -1,10 +1,3 @@
-/**
- * Integration test cho các lớp bảo mật (30/11/2026):
- *  - Giới hạn số lần đăng nhập (429 TOO_MANY_REQUESTS), tính theo IP + email
- *  - Header bảo mật từ helmet
- *  - Đổi mật khẩu: token cũ hết hiệu lực, token mới vẫn dùng được
- *  - Upload file giả mạo ảnh bị từ chối
- */
 process.env.RATE_LIMIT_ENABLED = 'true';
 process.env.RATE_LIMIT_AUTH_PER_MINUTE = '3';
 process.env.RATE_LIMIT_GLOBAL_PER_MINUTE = '1000';

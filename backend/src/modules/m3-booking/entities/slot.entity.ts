@@ -2,7 +2,6 @@ import { Column, Entity, Index, PrimaryGeneratedColumn, VersionColumn } from 'ty
 import { SlotStatus } from '../../../common/enums';
 import { Timestamped } from '../../../common/timestamped';
 
-/** Một khung giờ cụ thể có thể đặt. version dùng cho optimistic lock. */
 @Entity('slots')
 @Index(['tutorProfileId', 'startAt'], { unique: true })
 @Index(['status', 'startAt'])

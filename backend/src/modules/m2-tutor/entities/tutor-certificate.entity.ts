@@ -2,7 +2,6 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 't
 import { Timestamped } from '../../../common/timestamped';
 import { TutorProfile } from './tutor-profile.entity';
 
-/** Chứng chỉ / bằng cấp gia sư tải lên để admin duyệt */
 @Entity('tutor_certificates')
 export class TutorCertificate extends Timestamped {
   @PrimaryGeneratedColumn()

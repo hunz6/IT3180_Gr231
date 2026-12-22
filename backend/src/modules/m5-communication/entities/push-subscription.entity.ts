@@ -1,7 +1,7 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { Timestamped } from '../../../common/timestamped';
 
-/** Đăng ký nhận thông báo đẩy (Web Push) của một trình duyệt/thiết bị. Một người có thể có nhiều thiết bị. */
+// Mỗi trình duyệt/thiết bị một dòng
 @Entity('push_subscriptions')
 export class PushSubscription extends Timestamped {
   @PrimaryGeneratedColumn()
@@ -11,7 +11,6 @@ export class PushSubscription extends Timestamped {
   @Column()
   userId: number;
 
-  /** URL dịch vụ đẩy của trình duyệt (FCM, Mozilla, Apple...) — duy nhất cho mỗi thiết bị */
   @Index({ unique: true })
   @Column({ length: 500 })
   endpoint: string;

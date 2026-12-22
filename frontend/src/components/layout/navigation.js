@@ -19,7 +19,7 @@ import {
   FlaskConical,
 } from 'lucide-react';
 
-/** Menu theo vai trò. label là khóa i18n (src/i18n/locales/*.json) */
+// label là key trong i18n/locales
 export const NAV = {
   STUDENT: [
     { to: '/app', label: 'nav.overview', icon: LayoutDashboard, end: true },

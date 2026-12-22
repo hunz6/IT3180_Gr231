@@ -2,7 +2,6 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } 
 import { Timestamped } from '../../../common/timestamped';
 import { User } from '../../m1-account/entities/user.entity';
 
-/** Hội thoại 1-1 giữa một học viên và một gia sư */
 @Entity('conversations')
 @Index(['studentId', 'tutorUserId'], { unique: true })
 export class Conversation extends Timestamped {

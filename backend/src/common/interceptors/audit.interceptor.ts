@@ -6,7 +6,7 @@ import { AUDIT_KEY } from '../decorators';
 
 const SENSITIVE = ['password', 'newPassword', 'oldPassword', 'code', 'token'];
 
-/** Ghi audit log sau khi thao tác admin gắn @Audit('...') chạy thành công. */
+// Ghi nhật ký các API có gắn @Audit
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
   private readonly logger = new Logger('Audit');

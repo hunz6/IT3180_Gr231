@@ -9,7 +9,6 @@ import { useToast } from '../../context/ToastContext';
 import { date, relative, time, vnDateKey } from '../../utils/format';
 import { ROLE } from '../../utils/labels';
 
-/** Khung chat của một hội thoại */
 function Thread({ conv, onSent }) {
   const { user } = useAuth();
   const { socket, refreshCounts } = useRealtime();
@@ -167,7 +166,6 @@ export function MessagesPage() {
     load();
   }, [load]);
 
-  // Cập nhật danh sách khi có tin mới
   useEffect(() => {
     if (!socket) return undefined;
     const onNew = (m) => {
@@ -197,7 +195,7 @@ export function MessagesPage() {
 
   const current = convs?.find((c) => String(c.id) === id);
   useEffect(() => {
-    // Hội thoại vừa tạo chưa có trong danh sách
+    // hội thoại vừa tạo chưa có trong danh sách
     if (id && convs && !current) load();
   }, [id, convs, current, load]);
 

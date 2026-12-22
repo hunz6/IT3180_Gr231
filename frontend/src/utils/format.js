@@ -1,5 +1,4 @@
 // @ts-check
-// Định dạng tiền và thời gian theo Việt Nam (Asia/Ho_Chi_Minh)
 const TZ = 'Asia/Ho_Chi_Minh';
 const nf = new Intl.NumberFormat('vi-VN');
 
@@ -43,10 +42,7 @@ export const lessonTime = (start, end) => {
   return `${day[0].toUpperCase()}${day.slice(1)}, ${time(start)}–${time(end)}`;
 };
 
-/**
- * Khóa ngày theo giờ VN: "2026-10-06"
- * @param {string | number | Date} d
- */
+/** @param {string | number | Date} d */
 export const vnDateKey = (d) => {
   const parts = dtf({ year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(d));
   /** @param {Intl.DateTimeFormatPartTypes} t */
@@ -54,7 +50,7 @@ export const vnDateKey = (d) => {
   return `${get('year')}-${get('month')}-${get('day')}`;
 };
 
-/** "5 phút trước", "2 ngày trước"... quá 7 ngày thì ghi ngày @param {DateLike} d */
+/** @param {DateLike} d */
 export const relative = (d) => {
   if (!d) return '';
   const diff = (Date.now() - new Date(/** @type {string | number | Date} */ (d)).getTime()) / 1000;
@@ -65,7 +61,7 @@ export const relative = (d) => {
   return date(d);
 };
 
-/** Hai chữ cái đầu của hai từ cuối: "Nguyễn Thu Trang" -> "TT" @param {string} [name] */
+/** @param {string} [name] */
 export const initials = (name = '') =>
   name
     .trim()

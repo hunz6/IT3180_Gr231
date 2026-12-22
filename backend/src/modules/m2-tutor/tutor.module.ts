@@ -10,9 +10,6 @@ import { TutorProfile } from './entities/tutor-profile.entity';
 import { AdminTutorsController, MetaController, TutorProfileController, TutorsController } from './tutors.controller';
 import { TutorsService } from './tutors.service';
 
-/**
- * M2 - Hồ sơ gia sư, Tìm kiếm & Đánh giá (TV2)
- */
 @Module({
   imports: [TypeOrmModule.forFeature([TutorProfile, Subject, TutorCertificate, Review, Booking])],
   controllers: [MetaController, TutorsController, TutorProfileController, AdminTutorsController, ReviewsController],

@@ -2,22 +2,18 @@ import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/com
 import { Role } from './enums';
 
 export const IS_PUBLIC_KEY = 'isPublic';
-/** Endpoint không cần đăng nhập */
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
 export const ROLES_KEY = 'roles';
-/** Giới hạn truy cập theo vai trò */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 
 export const AUDIT_KEY = 'auditAction';
-/** Ghi audit log cho thao tác admin */
 export const Audit = (action: string) => SetMetadata(AUDIT_KEY, action);
 
 export const RAW_RESPONSE_KEY = 'rawResponse';
-/** Không bọc ApiResponse (dùng cho VNPay IPN/redirect) */
+// Trả dữ liệu gốc, không bọc ApiResponse (VNPay cần đúng format của họ)
 export const RawResponse = () => SetMetadata(RAW_RESPONSE_KEY, true);
 
-/** Người dùng đang đăng nhập (gắn bởi JwtAuthGuard) */
 export interface AuthUser {
   id: number;
   email: string;

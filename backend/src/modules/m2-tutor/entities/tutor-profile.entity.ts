@@ -6,7 +6,6 @@ import { User } from '../../m1-account/entities/user.entity';
 import { Subject } from './subject.entity';
 import { TutorCertificate } from './tutor-certificate.entity';
 
-/** Hồ sơ năng lực gia sư — chỉ hiện trong tìm kiếm khi admin đã duyệt (APPROVED) */
 @Entity('tutor_profiles')
 @Index(['status', 'city'])
 export class TutorProfile extends Timestamped {
@@ -32,7 +31,7 @@ export class TutorProfile extends Timestamped {
   @Column({ type: 'int', default: 0 })
   experienceYears: number;
 
-  /** Học phí mỗi giờ (đồng) */
+  // đồng/giờ
   @Index()
   @Column({ type: 'bigint', default: 0, transformer: bigintTransformer })
   hourlyRate: number;
@@ -46,7 +45,7 @@ export class TutorProfile extends Timestamped {
   @Column({ length: 80, default: '' })
   area: string;
 
-  /** Cấp học nhận dạy, lưu dạng "THCS,THPT" */
+  // vd. "THCS,THPT"
   @Column({ type: 'simple-array', nullable: true })
   levels: string[];
 

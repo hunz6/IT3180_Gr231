@@ -1,12 +1,6 @@
 import { BookingStatus as S } from '../../common/enums';
 
-/**
- * Bảng chuyển trạng thái hợp lệ của buổi học (bắt buộc đúng như đặc tả):
- *  PENDING_PAYMENT -> EXPIRED | CONFIRMED | CANCELLED
- *  CONFIRMED -> CANCELLED | AWAITING_CONFIRMATION
- *  AWAITING_CONFIRMATION -> COMPLETED | DISPUTED
- *  DISPUTED -> COMPLETED | REFUNDED
- */
+// Các bước chuyển trạng thái hợp lệ của buổi học
 export const TRANSITIONS: Record<S, S[]> = {
   [S.PENDING_PAYMENT]: [S.EXPIRED, S.CONFIRMED, S.CANCELLED],
   [S.CONFIRMED]: [S.CANCELLED, S.AWAITING_CONFIRMATION],
@@ -32,6 +26,6 @@ export function assertTransition(from: S, to: S) {
   if (!canTransition(from, to)) throw new InvalidTransitionError(from, to);
 }
 
-/** Trạng thái còn giữ slot (activeSlotKey != null) */
+// các trạng thái còn giữ slot
 export const ACTIVE_STATUSES: S[] = [S.PENDING_PAYMENT, S.CONFIRMED, S.AWAITING_CONFIRMATION, S.COMPLETED, S.DISPUTED];
 export const isTerminal = (s: S) => TRANSITIONS[s].length === 0;

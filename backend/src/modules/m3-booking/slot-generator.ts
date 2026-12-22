@@ -1,11 +1,11 @@
 import { AvailabilityRuleType } from '../../common/enums';
 
-/** Việt Nam không có giờ mùa hè: luôn UTC+7 */
+// Việt Nam luôn là UTC+7
 export const VN_OFFSET = '+07:00';
 
 export interface RuleLike {
   type: AvailabilityRuleType;
-  dayOfWeek: number | null; // 1..7 (Thứ Hai..Chủ Nhật)
+  dayOfWeek: number | null; // 1 = Thứ Hai, 7 = Chủ Nhật
   date: string | null; // YYYY-MM-DD
   startTime: string; // HH:mm
   endTime: string; // HH:mm
@@ -16,15 +16,14 @@ export interface Occurrence {
   endAt: Date;
 }
 
-/** Ngày (YYYY-MM-DD) theo giờ Việt Nam của một thời điểm */
 export function vnDate(d: Date): string {
   const t = new Date(d.getTime() + 7 * 3600_000);
   return t.toISOString().slice(0, 10);
 }
 
-/** Thứ trong tuần theo ISO (1 = Thứ Hai ... 7 = Chủ Nhật) của ngày YYYY-MM-DD */
+// 1 = Thứ Hai, 7 = Chủ Nhật
 export function isoDayOfWeek(date: string): number {
-  const d = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = CN
+  const d = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Chủ Nhật
   return d === 0 ? 7 : d;
 }
 
@@ -44,10 +43,6 @@ export function minutesBetween(start: string, end: string): number {
   return eh * 60 + em - (sh * 60 + sm);
 }
 
-/**
- * Sinh các buổi cụ thể từ một rule trong khoảng [now, now + weeks tuần),
- * bỏ qua buổi đã bắt đầu.
- */
 export function generateOccurrences(rule: RuleLike, now: Date, weeks: number): Occurrence[] {
   const out: Occurrence[] = [];
   const today = vnDate(now);

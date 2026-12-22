@@ -1,4 +1,3 @@
-// Các mảnh giao diện dùng chung cho buổi học
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { Avatar, StatusBadge, cx } from './ui';
@@ -8,7 +7,6 @@ import { money, time } from '../utils/format';
 const TZ = 'Asia/Ho_Chi_Minh';
 const part = (d, opt) => new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, ...opt }).format(new Date(d));
 
-/** Khối ngày kiểu tờ lịch: thứ / ngày / tháng */
 export function DateBlock({ date, dim }) {
   return (
     <div
@@ -26,7 +24,6 @@ export function DateBlock({ date, dim }) {
   );
 }
 
-/** Một dòng buổi học trong danh sách */
 export function BookingRow({ b, viewerRole }) {
   const other = viewerRole === 'TUTOR' ? b.student : b.tutor;
   const dim = ['CANCELLED', 'EXPIRED', 'REFUNDED'].includes(b.status);
@@ -54,10 +51,6 @@ export function BookingRow({ b, viewerRole }) {
   );
 }
 
-/**
- * Tiến trình buổi học: Giữ chỗ -> Thanh toán -> Học -> Xác nhận -> Gia sư nhận tiền.
- * Các nhánh rẽ (hủy, hết hạn, tranh chấp, hoàn tiền) hiện thành dòng ghi chú bên dưới.
- */
 export function BookingProgress({ b }) {
   const steps = [
     { key: 'hold', label: 'Giữ chỗ' },

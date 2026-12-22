@@ -186,7 +186,6 @@ export function TutorDetailPage() {
         </aside>
       </div>
 
-      {/* Màn hình nhỏ: thanh đặt lịch dính đáy thay cho thẻ bên phải */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">

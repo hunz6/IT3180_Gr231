@@ -2,7 +2,6 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
-/** Tham số phân trang chung: ?page=1&size=10 (page bắt đầu từ 1) */
 export class PageQueryDto {
   @ApiPropertyOptional({ default: 1 })
   @IsOptional()

@@ -20,11 +20,6 @@ import { SystemConfigController } from './system-config/system-config.controller
 import { AdminUsersController } from './users/admin-users.controller';
 import { UsersService } from './users/users.service';
 
-/**
- * M1 - Tài khoản & Quản trị (TV1)
- * Đăng ký/đăng nhập JWT, OTP email, quên/đổi mật khẩu, quản lý người dùng,
- * cấu hình hệ thống, audit log. Đăng ký guard + interceptor toàn cục.
- */
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, EmailOtp, AuditLog]),

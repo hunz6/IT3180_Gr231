@@ -19,7 +19,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 
-/** Khung sau đăng nhập: thanh bên theo vai trò + nội dung */
 export function AppLayout() {
   const { user, logout } = useAuth();
   const theme = useTheme();
@@ -71,7 +70,6 @@ export function AppLayout() {
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher className="max-sm:hidden" />
           <NotificationBell />
-          {/* Menu tài khoản: bấm avatar để mở */}
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-2 rounded-[var(--radius-sm)] px-1.5 py-1 text-left hover:bg-wash data-[state=open]:bg-wash">
               <Avatar name={user?.fullName} url={user?.avatarUrl} size={32} />
@@ -137,7 +135,6 @@ export function AppLayout() {
         )}
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
           <div className="mx-auto max-w-6xl">
-            {/* Giữ khung trang khi trang con đang tải lười */}
             <Suspense fallback={<PageLoader />}>
               <Outlet />
             </Suspense>

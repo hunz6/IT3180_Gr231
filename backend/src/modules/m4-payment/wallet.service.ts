@@ -19,11 +19,7 @@ export interface PostRefs {
   withdrawalId?: number | null;
 }
 
-/**
- * Ví + sổ cái. Mọi thay đổi số dư đi qua post(): khóa dòng ví (SELECT ... FOR UPDATE),
- * cộng/trừ, ghi WalletTransaction với số dư sau giao dịch. Không bao giờ sửa thẳng số dư.
- * Luôn khóa ví ESCROW trước, sau đó mới tới ví người dùng/PLATFORM -> tránh deadlock.
- */
+// Mọi thay đổi số dư đi qua post(). Khi cần khóa nhiều ví thì khóa ESCROW trước để tránh deadlock.
 @Injectable()
 export class WalletService implements OnModuleInit {
   constructor(
@@ -63,7 +59,7 @@ export class WalletService implements OnModuleInit {
     return manager.findOneByOrFail(Wallet, { userId });
   }
 
-  /** Ghi một bút toán vào ví (phải gọi trong transaction) */
+  // phải gọi trong transaction
   async post(manager: EntityManager, walletId: number, amount: number, type: WalletTxType, description: string, refs: PostRefs = {}) {
     if (!Number.isSafeInteger(amount) || amount === 0) return null;
     const w = await manager.findOne(Wallet, { where: { id: walletId }, lock: { mode: 'pessimistic_write' } });
@@ -86,7 +82,6 @@ export class WalletService implements OnModuleInit {
     );
   }
 
-  /** Tổng quan ví của người dùng đang đăng nhập */
   async summary(userId: number, role: Role) {
     const wallet = await this.userWallet(this.ds.manager, userId);
     const sum = async (sql: string, params: any[]) => Number((await this.ds.query(sql, params))[0]?.s || 0);
@@ -122,12 +117,7 @@ export class WalletService implements OnModuleInit {
     return toPage(items, total, page, size);
   }
 
-  /**
-   * Kiểm tra bất biến tiền:
-   *  1) Tổng tiền vào (thanh toán thành công) = tiền đang giữ + gia sư nhận + hoa hồng + hoàn cho học viên
-   *  2) Số dư ví escrow = tổng các khoản thanh toán đang HELD/FROZEN
-   *  3) Số dư mỗi ví = tổng các dòng sổ cái của ví đó
-   */
+  // Kiểm tra sổ sách: tiền vào = đang giữ + đã chi, số dư ví = tổng các dòng sổ cái
   async checkInvariants(manager: EntityManager = this.ds.manager) {
     const n = async (sql: string, params: any[] = []) => Number((await manager.query(sql, params))[0]?.s || 0);
     const escrow = await this.systemWallet(manager, ESCROW_WALLET);

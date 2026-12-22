@@ -11,7 +11,6 @@ import { BookingsService } from './bookings.service';
 export class AvailabilityController {
   constructor(private readonly availability: AvailabilityService) {}
 
-  /** Slot còn trống của một gia sư (công khai) */
   @Public()
   @Get('tutors/:id/slots')
   publicSlots(@Param('id', ParseIntPipe) id: number, @Query() q: SlotRangeDto) {
@@ -60,7 +59,6 @@ export class AvailabilityController {
 export class BookingsController {
   constructor(private readonly bookings: BookingsService) {}
 
-  /** Học viên chọn slot -> giữ chỗ, chờ thanh toán */
   @Roles(Role.STUDENT)
   @Post()
   create(@CurrentUser() u: AuthUser, @Body() dto: CreateBookingDto) {

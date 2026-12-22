@@ -17,7 +17,6 @@ import { authStore, http, setUnauthorizedHandler } from '../api/client';
 
 const AuthCtx = createContext(/** @type {AuthContextValue | null} */ (null));
 
-/** Trạng thái đăng nhập toàn ứng dụng */
 /** @param {{ children: import('react').ReactNode }} props */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(/** @returns {User | null} */ () => /** @type {any} */ (authStore.get()?.user) || null);
@@ -28,7 +27,6 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  /** Lưu kết quả đăng nhập { token, user } */
   const signIn = useCallback(
     /** @param {{ token: string, user: User }} result */ (result) => {
       authStore.set(result);

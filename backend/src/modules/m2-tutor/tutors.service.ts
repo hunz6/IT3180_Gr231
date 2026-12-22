@@ -13,7 +13,6 @@ import { TutorCertificate } from './entities/tutor-certificate.entity';
 import { TutorProfile } from './entities/tutor-profile.entity';
 import { AdminTutorQueryDto, SearchTutorsDto, UpdateTutorProfileDto } from './tutor.dto';
 
-/** Thông tin rút gọn hiển thị trong danh sách tìm kiếm */
 export function toTutorCard(p: TutorProfile) {
   return {
     id: p.id,
@@ -46,7 +45,6 @@ export class TutorsService implements OnModuleInit {
     private readonly clock: ClockService,
   ) {}
 
-  /** Tạo sẵn danh mục môn học nếu chưa có */
   async onModuleInit() {
     const have = new Set((await this.subjects.find()).map((s) => s.slug));
     let order = 0;
@@ -65,9 +63,7 @@ export class TutorsService implements OnModuleInit {
     }));
   }
 
-  // ---------------------------------------------------------------- Gia sư tự quản lý hồ sơ
-
-  /** Hồ sơ của gia sư đang đăng nhập (tự tạo bản nháp nếu chưa có) */
+  // chưa có hồ sơ thì tạo bản nháp
   async getOrCreateMine(userId: number) {
     let p = await this.profiles.findOne({ where: { userId }, relations: { user: true, subjects: true, certificates: true } });
     if (!p) {
@@ -94,13 +90,12 @@ export class TutorsService implements OnModuleInit {
       if (found.length !== new Set(subjectIds).size) throw badRequest('INVALID_SUBJECT', 'Có môn học không tồn tại');
       p.subjects = found;
     }
-    // Hồ sơ bị từ chối được sửa lại -> về nháp để gửi duyệt lại
+    // sửa hồ sơ bị từ chối thì về nháp để gửi lại
     if (p.status === TutorProfileStatus.REJECTED) p.status = TutorProfileStatus.DRAFT;
     await this.profiles.save(p);
     return this.mine(userId);
   }
 
-  /** Kiểm tra hồ sơ đủ thông tin trước khi gửi duyệt */
   missingFields(p: TutorProfile): string[] {
     const miss: string[] = [];
     if (!p.headline || p.headline.length < 10) miss.push('Tiêu đề hồ sơ');
@@ -146,8 +141,6 @@ export class TutorsService implements OnModuleInit {
     await this.certs.delete({ id: c.id });
     return this.mine(userId);
   }
-
-  // ---------------------------------------------------------------- Admin duyệt hồ sơ
 
   async adminList(q: AdminTutorQueryDto) {
     const { page, size, skip, take } = skipTake(q);
@@ -201,8 +194,6 @@ export class TutorsService implements OnModuleInit {
     return this.toOwnerView(p);
   }
 
-  // ---------------------------------------------------------------- Tìm kiếm công khai
-
   async search(q: SearchTutorsDto) {
     const { page, size, skip, take } = skipTake(q);
     const qb = this.profiles
@@ -240,7 +231,7 @@ export class TutorsService implements OnModuleInit {
     return toPage(items.map((p) => ({ ...toTutorCard(p), nextSlotAt: next.get(p.id) ?? null })), total, page, size);
   }
 
-  /** Buổi trống gần nhất của từng gia sư (để hiển thị "Còn trống từ ...") */
+  // buổi trống gần nhất của từng gia sư
   async nextSlots(profileIds: number[]): Promise<Map<number, Date>> {
     const map = new Map<number, Date>();
     if (!profileIds.length) return map;
@@ -256,7 +247,7 @@ export class TutorsService implements OnModuleInit {
     return map;
   }
 
-  /** Trang chi tiết: công khai nếu đã duyệt; chủ hồ sơ và admin xem được mọi trạng thái */
+  // hồ sơ chưa duyệt chỉ chủ hồ sơ và admin xem được
   async detail(id: number, viewer?: { id: number; role: Role }) {
     const p = await this.profiles.findOne({ where: { id }, relations: { user: true, subjects: true, certificates: true } });
     if (!p) throw notFound('Không tìm thấy gia sư');
@@ -277,7 +268,7 @@ export class TutorsService implements OnModuleInit {
       memberSince: p.user.createdAt,
       approvedAt: p.approvedAt,
       nextSlotAt: next.get(p.id) ?? null,
-      // Công khai chỉ hiện tên chứng chỉ; file gốc chỉ chủ hồ sơ và admin xem được
+      // khách chỉ thấy tên chứng chỉ, không thấy file
       certificates: (p.certificates || []).map((c) => ({ id: c.id, title: c.title, ...(isOwner || isAdmin ? { fileUrl: c.fileUrl, mimeType: c.mimeType } : {}) })),
       ratingDistribution,
     };
@@ -293,7 +284,6 @@ export class TutorsService implements OnModuleInit {
     return p;
   }
 
-  /** Tính lại điểm trung bình sau khi có đánh giá mới */
   async recalcRating(tutorProfileId: number) {
     const [row] = await this.ds.query(`SELECT AVG(rating) AS avg, COUNT(*) AS n FROM reviews WHERE tutorProfileId = ?`, [tutorProfileId]);
     await this.profiles.update({ id: tutorProfileId }, { ratingAvg: row.avg ? Math.round(Number(row.avg) * 100) / 100 : 0, ratingCount: Number(row.n) });

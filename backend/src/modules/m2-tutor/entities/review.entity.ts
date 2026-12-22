@@ -2,7 +2,6 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } 
 import { Timestamped } from '../../../common/timestamped';
 import { User } from '../../m1-account/entities/user.entity';
 
-/** Đánh giá: mỗi buổi học đã hoàn tất được đánh giá 1 lần; gia sư phản hồi 1 lần */
 @Entity('reviews')
 @Index(['tutorProfileId', 'createdAt'])
 export class Review extends Timestamped {

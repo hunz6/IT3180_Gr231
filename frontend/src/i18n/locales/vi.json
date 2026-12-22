@@ -22,7 +22,7 @@
     "profile": "Hồ sơ cá nhân",
     "myWallet": "Ví của tôi",
     "paymentHistory": "Lịch sử thanh toán",
-    "footerProject": "TutorHub — đồ án môn Nhập môn Công nghệ phần mềm, HUST",
+    "footerProject": "TutorHub - đồ án môn Nhập môn Công nghệ phần mềm, HUST",
     "footerEscrow": "Học phí được TutorHub giữ cho tới khi buổi học hoàn tất.",
     "hours": "{{count}} giờ"
   },
@@ -53,7 +53,7 @@
   "authShell": {
     "note": "Học xong buổi nào, bạn bấm xác nhận buổi đó. Lúc ấy gia sư mới nhận tiền.",
     "body": "Học phí bạn trả được TutorHub giữ hộ. Có vấn đề với buổi học, bạn mở khiếu nại trong 48 giờ và tiền được đóng băng cho tới khi xử lý xong.",
-    "project": "Đồ án môn Nhập môn Công nghệ phần mềm — HUST"
+    "project": "Đồ án môn Nhập môn Công nghệ phần mềm, HUST"
   },
   "login": {
     "title": "Đăng nhập",

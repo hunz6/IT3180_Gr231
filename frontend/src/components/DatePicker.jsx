@@ -6,8 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Button as UIButton } from './ui/button';
 import { cn } from '@/lib/utils';
 
-// Ngày trong app được lưu dạng chuỗi "YYYY-MM-DD" (theo giờ Việt Nam).
-// Calendar làm việc với Date, nên đổi qua lại ở giữa trưa để không lệch ngày vì múi giờ.
+// Đổi "YYYY-MM-DD" sang Date lúc 12h trưa để không bị lệch ngày do múi giờ
 const toDate = (key) => (key ? new Date(`${key}T12:00:00`) : undefined);
 const toKey = (d) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '');
 const pretty = (key, compact) =>
@@ -18,13 +17,7 @@ const pretty = (key, compact) =>
       ).format(toDate(key))
     : '';
 
-/**
- * Ô chọn ngày (thay cho <input type="date">): bấm vào hiện lịch tháng tiếng Việt.
- *   <DatePicker value="2026-12-01" onChange={(key) => …} min="2026-11-30" />
- * - min / max: chuỗi "YYYY-MM-DD", ngày ngoài khoảng bị mờ đi
- * - compact: chỉ hiện ngày/tháng (dùng ở thanh công cụ chật)
- * - isAvailable(key): nếu truyền, chỉ những ngày trả true mới chọn được (và được tô đậm)
- */
+// min, max, value đều là chuỗi "YYYY-MM-DD"
 export function DatePicker({
   id,
   value,

@@ -1,10 +1,6 @@
 import { createHmac } from 'crypto';
 
-/**
- * Tiện ích VNPay (theo tài liệu tích hợp VNPay 2.1.0):
- *  - Sắp xếp tham số theo tên, mã hóa URL (khoảng trắng -> '+')
- *  - Ký HMAC-SHA512 bằng vnp_HashSecret
- */
+// Ký theo tài liệu VNPay 2.1.0: sắp xếp tham số theo tên, khoảng trắng thành '+', HMAC-SHA512
 export function vnpEncode(v: string): string {
   return encodeURIComponent(v).replace(/%20/g, '+');
 }
@@ -27,7 +23,6 @@ export function buildPaymentUrl(payUrl: string, params: Record<string, string>, 
   return `${payUrl}?${data}&vnp_SecureHash=${hash}`;
 }
 
-/** Kiểm tra chữ ký của dữ liệu VNPay gửi về (Return URL / IPN) */
 export function verifyReturn(query: Record<string, any>, secret: string): boolean {
   const received = String(query.vnp_SecureHash || '');
   const params: Record<string, string> = {};
@@ -38,8 +33,8 @@ export function verifyReturn(query: Record<string, any>, secret: string): boolea
   return received.length > 0 && expected.toLowerCase() === received.toLowerCase();
 }
 
-/** yyyyMMddHHmmss theo giờ Việt Nam (GMT+7) */
+// yyyyMMddHHmmss giờ Việt Nam
 export function vnpDate(d: Date): string {
-  const t = new Date(d.getTime() + 7 * 3600_000).toISOString(); // 2026-10-04T18:05:09.000Z
+  const t = new Date(d.getTime() + 7 * 3600_000).toISOString();
   return t.slice(0, 19).replace(/[-T:]/g, '');
 }

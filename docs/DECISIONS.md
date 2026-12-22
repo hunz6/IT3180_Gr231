@@ -1,33 +1,33 @@
-# Các quyết định kỹ thuật
+# Các lựa chọn kỹ thuật
 
-| # | Quyết định | Lý do |
-|---|---|---|
-| 1 | **Backend dùng NestJS + TypeScript** | Đồng nhất ngôn ngữ TypeScript/JavaScript giữa backend và frontend, thuận tiện chia sẻ quy ước kiểu dữ liệu và công cụ kiểm thử; vẫn giữ kiến trúc phân tầng rõ ràng (module, controller, service, repository, guard, interceptor, DTO + class-validator). |
-| 2 | ORM là **TypeORM**, MySQL 8 | Hỗ trợ đầy đủ entity bằng decorator, repository, transaction, `@VersionColumn` và khóa dòng `pessimistic_write` phục vụ xử lý đồng thời cho đặt lịch và ví. |
-| 3 | `DB_SYNC=true` tự tạo bảng theo entity | Tiện cho quá trình phát triển và chạy demo đồ án khi khởi tạo database trống. Khi triển khai production thực tế nên chuyển sang migration. |
-| 4 | **Tiền lưu số nguyên đồng (BIGINT)**, không dùng số thực | VND không có phần lẻ; số nguyên không bị sai số làm tròn (vai trò như `BigDecimal`). Hoa hồng tính bằng phần vạn và luôn bảo đảm `hoa hồng + gia sư nhận = học phí`. |
-| 5 | **Sổ cái** (`wallet_transactions`): mọi biến động số dư là một dòng, không sửa thẳng số dư | Truy vết được từng đồng; kiểm tra bất biến "tiền vào = đang giữ + đã chi ra" và "số dư ví = tổng sổ cái". Màn hình Dòng tiền của admin hiển thị kết quả kiểm tra này. |
-| 6 | Có ví hệ thống `ESCROW` (giữ hộ) và `PLATFORM` (hoa hồng) | Tiền học viên trả nằm ở ví giữ hộ cho tới khi buổi học kết thúc, không đi thẳng vào ví gia sư. |
-| 7 | Khi khóa nhiều ví trong một giao dịch, **luôn khóa ví ESCROW trước** | Thứ tự khóa cố định nên không xảy ra deadlock giữa các lần giải ngân/hoàn tiền chạy song song. |
-| 8 | **Chống đặt trùng 2 lớp**: `UPDATE slots ... WHERE status='AVAILABLE'` và `UNIQUE(activeSlotKey)` trên bookings | Lớp 1 chỉ cho 1 request thắng; lớp 2 là chốt chặn ở DB nếu code có lỗi. `activeSlotKey` = slotId khi buổi còn hiệu lực, `NULL` khi hết hạn/hủy (MySQL cho nhiều NULL trong cột UNIQUE). Test 10 request song song: đúng 1 thành công. |
-| 9 | **M4 báo M3 qua sự kiện** `payment.succeeded` (EventEmitter, chạy chung transaction) | Tránh phụ thuộc vòng M3 ↔ M4: M3 gọi M4 để giải ngân/hoàn tiền, còn M4 chỉ phát sự kiện. Listener trả về `accepted`; nếu buổi học đã hết hạn giữ chỗ thì M4 hoàn tiền ngay trong cùng transaction. |
-| 10 | Xử lý kết quả thanh toán **idempotent** (khóa dòng payment, chỉ xử lý khi còn `PENDING`) | VNPay có thể gọi IPN nhiều lần. Lần sau trả mã `02` và không cộng tiền lần nữa. |
-| 11 | **Hai cổng thanh toán**: `mock` (mặc định) và `vnpay` (sandbox) | Demo chạy được trên máy bất kỳ mà không cần tài khoản VNPay hay URL công khai. Cổng giả lập đi qua đúng hàm xử lý kết quả như IPN thật. |
-| 12 | `VNPAY_PROCESS_ON_RETURN=true` khi test local | IPN cần URL công khai (ngrok). Nếu không có, xử lý luôn ở Return URL (vẫn kiểm tra chữ ký, vẫn idempotent). Chạy thật nên đặt `false` và chỉ tin IPN. |
-| 13 | **Đồng hồ nghiệp vụ** (`ClockService`) có thể tua, lưu độ lệch trong `system_configs` | Mọi mốc nghiệp vụ (giữ chỗ 15 phút, hết giờ học, tự giải ngân 48h) lấy từ đây nên lúc bảo vệ có thể trình diễn các bước tự động trong vài giây. JWT, OTP vẫn dùng giờ thật. Chỉ bật khi `DEMO_MODE=true`. |
-| 14 | Job nền chạy **mỗi 30 giây** (`@Interval`) | Đủ nhanh cho giữ chỗ 15 phút; mỗi buổi học được xử lý trong transaction riêng, khóa dòng và kiểm tra lại trạng thái để không đụng với thao tác của người dùng. |
-| 15 | Chat dùng **Socket.IO** thay cho STOMP | NestJS hỗ trợ sẵn Socket.IO (`@nestjs/platform-socket.io`), có tự kết nối lại. Tin nhắn gửi qua REST (dễ test, có validate), server đẩy realtime tới cả hai bên. |
-| 16 | Gia sư chỉ nhắn được học viên đã đặt lịch hoặc đã nhắn trước | Chống gia sư spam học viên. |
-| 17 | Hồ sơ gia sư cần **ít nhất 1 chứng chỉ** mới gửi duyệt; công khai chỉ hiện tên chứng chỉ | Admin có căn cứ để duyệt; file gốc không lộ ra ngoài. |
-| 18 | Email có 2 chế độ: `console` (lưu vào hộp thư demo `/dev/mailbox`) và `smtp` | Demo OTP không cần SMTP. Đổi sang Mailtrap chỉ cần sửa `.env`. |
-| 19 | OTP 6 số, **băm bcrypt**, hết hạn 10 phút, tối đa 5 lần nhập sai, gửi lại cách nhau 30 giây | Không lưu mã gốc; chống dò mã. Quên mật khẩu luôn trả cùng một thông báo để không lộ email nào có tồn tại. |
-| 20 | Tiền hoàn cho học viên được ghi vào **ví học viên** (mô phỏng) | Sandbox không hoàn tiền thật về thẻ. Bản thật sẽ gọi API hoàn tiền của cổng thanh toán. |
-| 21 | Rút tiền: **trừ ví ngay khi gửi yêu cầu**, admin duyệt thì coi như đã chuyển khoản (mô phỏng), từ chối thì cộng lại | Không thể rút cùng một khoản hai lần trong lúc chờ duyệt. Tối thiểu 100.000đ. |
-| 22 | Chính sách mặc định: hoa hồng 10%, giữ chỗ 15 phút, tự giải ngân và hạn khiếu nại 48h, hủy trước 24h hoàn 100%, trả theo từng buổi | Theo đặc tả. Admin sửa được ở trang Cấu hình; mỗi lần sửa được ghi nhật ký. |
-| 23 | Học viên hủy muộn (dưới 24h): **không hoàn**, học phí giải ngân cho gia sư; gia sư hủy: **luôn hoàn 100%** | Bảo vệ thời gian của gia sư nhưng không để gia sư hủy tùy tiện mà vẫn có tiền. |
-| 24 | Tranh chấp chỉ mở được khi buổi đã kết thúc và còn trong hạn 48h; khi có tranh chấp, job **không tự giải ngân** | Tiền bị đóng băng cho tới khi admin quyết. Admin xem toàn bộ tin nhắn giữa hai bên làm bằng chứng. |
-| 25 | Thời gian lưu **UTC** trong DB, hiển thị theo `Asia/Ho_Chi_Minh` ở frontend; giờ lịch học quy đổi theo +07:00 | Việt Nam không có giờ mùa hè nên quy đổi cố định là an toàn. `createdAt` do ứng dụng gán, không dùng `CURRENT_TIMESTAMP` của MySQL để tránh lệch múi giờ máy chủ. |
-| 26 | Phân trang bắt đầu từ **trang 1** | Thân thiện với giao diện; khác Spring (bắt đầu từ 0). |
-| 27 | Frontend gọi API **cùng origin** (`/api` qua proxy của Vite/nginx) | Không phải xử lý CORS và cookie khác domain; cấu hình deploy đơn giản. |
-| 28 | Giao diện tự thiết kế: nền giấy, mực tím, "điểm bút đỏ" cho đánh giá, họa tiết vở ô ly | Gợi không khí học tập ở Việt Nam, khác giao diện mẫu thường thấy. Font Be Vietnam Pro và Patrick Hand đóng gói kèm (không phụ thuộc Google Fonts). |
-| 29 | **Đóng gói bằng Docker Compose** (`mysql`, `backend`, `frontend`) | Chỉ cần một lệnh `docker compose up --build` để dựng trọn bộ 3 container; lần đầu khởi động backend tự tạo bảng và nạp dữ liệu mẫu, nginx chuyển tiếp `/api`, `/socket.io`, `/uploads` sang backend. |
+## Công nghệ
+
+- **NestJS + TypeScript** cho backend: cùng ngôn ngữ với frontend, có sẵn cách chia module, controller, service.
+- **TypeORM + MySQL 8**: có transaction và khóa dòng, cần cho phần đặt lịch và ví.
+- **Socket.IO** cho chat: NestJS hỗ trợ sẵn và tự kết nối lại khi rớt mạng. Tin nhắn vẫn gửi qua REST, socket chỉ dùng để đẩy về.
+- `DB_SYNC=true` để tự tạo bảng khi chạy đồ án. Nếu triển khai thật thì phải chuyển sang migration.
+
+## Tiền và ví
+
+- Tiền lưu bằng số nguyên (đồng), không dùng số thực để khỏi sai số.
+- Tiền học viên trả nằm ở ví `ESCROW`, buổi học xong mới chuyển cho gia sư và ví `PLATFORM` (hoa hồng).
+- Không sửa thẳng số dư. Mỗi lần thay đổi ghi một dòng vào `wallet_transactions`, nhờ vậy kiểm tra lại được số dư.
+- Giao dịch nào cần khóa nhiều ví thì luôn khóa `ESCROW` trước để tránh deadlock.
+- VNPay có thể gọi IPN nhiều lần, nên khi xử lý phải khóa dòng payment và chỉ nhận khi còn `PENDING`. Lần sau trả mã `02`.
+- Tiền trả tới sau khi hết giờ giữ chỗ thì được hoàn ngay vào ví học viên.
+- Rút tiền thì trừ ví ngay lúc gửi yêu cầu, admin từ chối thì cộng lại. Chuyển khoản và hoàn tiền về thẻ chỉ là mô phỏng.
+
+## Đặt lịch
+
+- Hai người bấm cùng một khung giờ: câu `UPDATE slots ... WHERE status='AVAILABLE'` chỉ cho một người thành công, thêm `UNIQUE(activeSlotKey)` trên bảng bookings để chắc chắn. `activeSlotKey` là `NULL` khi buổi đã hủy hoặc hết hạn.
+- M3 gọi M4 để giải ngân và hoàn tiền. Chiều ngược lại M4 chỉ phát sự kiện `payment.succeeded` để hai module không import vòng nhau.
+- Job chạy mỗi 30 giây để chuyển trạng thái buổi học. Đang khiếu nại thì không tự giải ngân.
+- Học viên hủy sát giờ (dưới 24h) không được hoàn, gia sư hủy thì luôn hoàn 100%.
+- Giờ lưu theo UTC, hiển thị theo giờ Việt Nam.
+
+## Phục vụ demo
+
+- Có cổng thanh toán giả lập (`PAYMENT_PROVIDER=mock`) để chạy được khi không có tài khoản VNPay. Kết quả đi vào cùng hàm xử lý với IPN.
+- IPN cần URL công khai. Chạy local thì đặt `VNPAY_PROCESS_ON_RETURN=true` để xử lý ở Return URL, chạy thật phải đặt `false`.
+- `ClockService` cho phép tua giờ để xem các bước tự động (15 phút giữ chỗ, 48 giờ giải ngân). JWT và OTP vẫn dùng giờ thật.
+- Không có SMTP thì email được lưu vào `/dev/mailbox`.
