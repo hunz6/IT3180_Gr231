@@ -1,7 +1,5 @@
 # Các quyết định kỹ thuật
 
-Ghi lại các lựa chọn đã chốt trong lúc xây dựng, kèm lý do, để nhóm trả lời được khi giảng viên hỏi "tại sao làm vậy".
-
 | # | Quyết định | Lý do |
 |---|---|---|
 | 1 | **Backend dùng NestJS + TypeScript** | Đồng nhất ngôn ngữ TypeScript/JavaScript giữa backend và frontend, thuận tiện chia sẻ quy ước kiểu dữ liệu và công cụ kiểm thử; vẫn giữ kiến trúc phân tầng rõ ràng (module, controller, service, repository, guard, interceptor, DTO + class-validator). |
